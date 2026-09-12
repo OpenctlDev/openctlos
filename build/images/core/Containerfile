@@ -11,6 +11,10 @@ ARG BASE_DIGEST=sha256:b81bc4c7793ad4ea4c2999dcab93eab44287b13cf0b2304cb1bb510f7
 
 FROM ${BASE_IMAGE}@${BASE_DIGEST}
 
+# ARGs declared before FROM leave scope at FROM, so re-declare the two the build record needs.
+ARG BASE_IMAGE
+ARG BASE_DIGEST
+
 # Build record. Supplied by build/scripts/build-image.sh; every value is committed or derived
 # from the build, never typed by hand at build time.
 ARG OPENCTL_VERSION=0.1.0-dev
@@ -22,9 +26,11 @@ ARG OPENCTL_SIGNING=development
 
 # Openctl identity. Replaces the base distribution's identity so that the system says what it
 # is, at boot and in `octl system info`.
-COPY etc/os-release /usr/lib/os-release
-COPY etc/issue /etc/issue
-COPY usr/bin/octl /usr/bin/octl
+# Paths are relative to the repository root: the build context is the repository, so that
+# core/cli owns the octl source rather than the build system owning a copy of it.
+COPY build/images/core/etc/os-release /usr/lib/os-release
+COPY build/images/core/etc/issue /etc/issue
+COPY core/cli/src/octl /usr/bin/octl
 
 RUN set -eux; \
     mkdir -p /usr/lib/openctl; \

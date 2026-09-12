@@ -35,16 +35,26 @@ case "$EDITION" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-CONTEXT="$ROOT/build/images/$EDITION"
-[ -f "$CONTEXT/Containerfile" ] || { echo "no definition at $CONTEXT/Containerfile" >&2; exit 1; }
+DEFINITION="$ROOT/build/images/$EDITION"
+# The build context is the repository root: components keep their own sources.
+CONTEXT="$ROOT"
+[ -f "$DEFINITION/Containerfile" ] || { echo "no definition at $DEFINITION/Containerfile" >&2; exit 1; }
 
 command -v podman >/dev/null 2>&1 || { echo "podman is required (see ./dev setup)" >&2; exit 1; }
 
 VERSION="$(sed -n 's/^version: *//p' "$ROOT/build/images/$EDITION/version" 2>/dev/null || true)"
 VERSION="${VERSION:-0.1.0-dev}"
-COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-if ! git -C "$ROOT" diff --quiet 2>/dev/null || ! git -C "$ROOT" diff --cached --quiet 2>/dev/null; then
-    COMMIT="${COMMIT}-dirty"
+# Source commit: from git when we are in a work tree, otherwise from the marker that
+# `lab.py sync` writes. A build that cannot name its source says so, and never guesses.
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
+    if ! git -C "$ROOT" diff --quiet || ! git -C "$ROOT" diff --cached --quiet; then
+        COMMIT="${COMMIT}-dirty"
+    fi
+elif [ -r "$ROOT/.openctl-source-commit" ]; then
+    COMMIT="$(cat "$ROOT/.openctl-source-commit")"
+else
+    COMMIT="unknown"
 fi
 BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 TAG="${TAG:-openctlos/$EDITION:$VERSION}"
@@ -55,7 +65,7 @@ echo "  architecture $ARCH"
 echo "  commit       $COMMIT"
 
 podman build \
-    --file "$CONTEXT/Containerfile" \
+    --file "$DEFINITION/Containerfile" \
     --platform "linux/${ARCH/x86_64/amd64}" \
     --build-arg "OPENCTL_VERSION=$VERSION" \
     --build-arg "OPENCTL_EDITION=$EDITION" \

@@ -201,6 +201,11 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
     if vmid not in OWNED_VMIDS:
         sys.exit(f"vm {vmid} is not in OWNED_VMIDS - refusing to touch a machine that is not ours")
 
+    commit = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=str(ROOT), capture_output=True, text=True, check=True,
+    ).stdout.strip()
+
     with tempfile.TemporaryDirectory() as workdir:
         archive = pathlib.Path(workdir) / "tree.tar.gz"
         subprocess.run(
@@ -216,12 +221,13 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
             guest,
             f"rm -rf {destination} && mkdir -p {destination} && "
             f"tar -xzf /tmp/openctlos-tree.tar.gz -C {destination} && "
+            f"printf '%s\n' '{commit}' > {destination}/.openctl-source-commit && "
             f"rm -f /tmp/openctlos-tree.tar.gz && ls {destination} | head -20",
         )
         print(out.rstrip())
         if err.strip():
             print(err.rstrip(), file=sys.stderr)
-        print(f"synced HEAD to {GUEST_USER}@{address}:{destination}")
+        print(f"synced {commit} to {GUEST_USER}@{address}:{destination}")
         guest.close()
         node.close()
         return code

@@ -147,7 +147,16 @@ case "$cmd" in
       echo "  MISSING  python yaml module (pip install pyyaml)"; missing=1
     fi
     echo
-    echo "image build prerequisites are not defined yet; implemented by BUILD-001."
+    echo "image build prerequisites"
+    for tool in podman; do
+      if command -v "$tool" >/dev/null 2>&1; then
+        echo "  ok       $tool ($("$tool" --version 2>/dev/null | head -1))"
+      else
+        echo "  MISSING  $tool — needed by ./dev image; a developer machine without it can"
+        echo "           still use the lab build host (infrastructure/proxmox/VMS.md)"
+      fi
+    done
+    echo
     [ "$missing" -eq 0 ] || die "install the missing tools above"
     echo "repository tooling is ready: try ./dev components"
     ;;
@@ -165,7 +174,16 @@ case "$cmd" in
         todo "test tier $1" "TEST-001 in tests/TASKS.md" ;;
       *)
         id="$(registry_query resolve "$1")"
-        todo "test $id" "that component's first implementation task (see its TASKS.md)" ;;
+        path="$("$PYTHON" -c "import yaml,sys; print(yaml.safe_load(open('components.yaml',encoding='utf-8'))['components']['$id']['path'])")"
+        found=0
+        for suite in "$path"/tests/*.sh; do
+          [ -e "$suite" ] || continue
+          found=1
+          echo "running $suite"
+          bash "$suite" || exit 1
+        done
+        [ "$found" -eq 1 ] || todo "test $id" "that component's first implementation task (see its TASKS.md)"
+        ;;
     esac
     ;;
 

@@ -7,7 +7,8 @@
 # place to put subsystem logic.
 set -euo pipefail
 
-RECORD=/usr/lib/openctl/build-record
+# The record path is overridable so the CLI can be tested without an image.
+RECORD="${OPENCTL_BUILD_RECORD:-/usr/lib/openctl/build-record}"
 
 record_value() {
     local key="$1"
