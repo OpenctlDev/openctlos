@@ -1,6 +1,6 @@
 # CORE-001 — Core image boots and identifies itself
 
-Status:        Active
+Status:        Complete (2026-09-12)
 Component:     core
 Context:       core/CONTEXT.md
 Owner:         unassigned
@@ -96,15 +96,41 @@ Defects found by booting, both fixed:
    reported success anyway, leaving the build host unusable until it was re-synced. It now
    preserves `.build`, restores executable bits, and reports failure.
 
-Remaining before this task is complete: rebuild the disk with the fixed `octl`, redeploy
-VM 102 from it, and run `tests/boot/test_core_boot.sh` to completion, including the reboot
-check. The first boot used an image whose `octl` was broken, so the identity criterion is not
-yet met by evidence.
+**Complete.** After four build-boot-fix cycles the system passes every identity check on the
+running machine:
+
+```text
+ok  reports OpenctlOS core          ok  identity published at boot
+ok  reports architecture            ok  identity readable unprivileged
+ok  warns about development signing ok  os-release identifies OpenctlOS
+ok  deployed digest reported        ok  default hostname is ours
+```
+
+plus survives a reboot. Image `sha256:654327bb…`; deployed digest on the running system
+`sha256:18e858a0…`; target VM 102 `openctlos-test-core-x86` (UEFI, Secure Boot off).
+
+Each cycle was a defect the build alone could not have found:
+
+1. `octl` died on a real system because `bootc status` refuses unprivileged callers.
+2. Identity was root-only, so nothing unprivileged could read the deployed digest. The system
+   now publishes it at boot to `/run/openctl/deployment`.
+3. The hostname stayed `fedora` through two wrong fixes. systemd 258's PID 1 ignores
+   `DefaultHostname` in `system.conf` and does not read `/usr/lib/hostname`; the image ships
+   `/etc/hostname`.
+4. A failed image build was masked inside a pipeline and a disk was built, published and
+   booted from stale content. `./dev disk` now refuses an image whose recorded source commit
+   does not match the sources.
 
 ## Handoff
 
-If you are picking this up: the disk rebuild is the only step left before the boot test can
-pass end to end.
+Nothing outstanding for this task. What follows is for whoever continues the Core work.
+
+Next tasks: `CORE-002` (network and users from the image definition rather than from the
+disk-build customisation; the test user currently cannot `sudo` without a password, which a
+non-interactive test cannot answer), `CORE-003` (stage a second image and roll back),
+`BUILD-002` (reproducible builds).
+
+To rebuild and retest from scratch:
 
 ```bash
 python infrastructure/proxmox/scripts/lab.py sync 101
@@ -114,6 +140,9 @@ python infrastructure/proxmox/scripts/lab.py node-exec "qm stop 102; qm destroy 
 python infrastructure/proxmox/scripts/lab.py vm-create openctlos-test-core-x86
 bash tests/boot/test_core_boot.sh 102
 ```
+
+Timing: the full cycle takes about 25 minutes on the lab build host, most of it in the
+image hand-over to root storage and in osbuild.
 
 Do not repeat:
 

@@ -28,8 +28,8 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
   derived from the commit, and then proves digest stability by building twice in CI.
 - Only the host architecture is exercised. `--arch arm64` is accepted by the script but has
   never been run (`BUILD-004`), and the lab has no ARM64 hardware.
-- No disk image or installation media yet: the artifact is an OCI image, not something a VM
-  can boot. `CORE-001` needs `bootc-image-builder` to produce a bootable disk.
+- Installation media (`./dev iso`) does not exist yet (`BUILD-005`). Bootable disk images do:
+  `./dev disk core` produces a 1.3 GB qcow2 that boots in the lab.
 
 ## Broken
 
@@ -37,9 +37,8 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
 
 ## Blocking
 
-- ADR-0001 stays `Proposed` until an image also **boots** (`CORE-001`). Building is half the
-  gate; the lab has too little free memory to run a test VM alongside the build host
-  (`infrastructure/proxmox/STATUS.md`).
+- Reproducibility is the open gap for this component (`BUILD-002`): the injected build date
+  changes the digest, so two builds of one commit differ.
 
 ## Measurements
 
@@ -50,10 +49,12 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
 | Built image digest | `sha256:a9c1c3c45e3151adda3d1b6d552d36f7e9c357591449c7cb47655867abe49b1d` |
 | Image size on disk | ~2.0 GB (base dominates) |
 | `bootc container lint` | 14 checks passed, 1 skipped |
+| Disk image | 1.3 GB qcow2, built by `./dev disk core`, boots in the lab |
+| Full cycle on the lab build host | about 25 minutes: image build, hand-over to root storage, osbuild |
 | Signing | development keys; the image says so at runtime |
 
 ## Next
 
 1. `BUILD-002` — deterministic build metadata, then prove two builds of one commit match.
-2. `CORE-001` — produce a bootable disk image and boot it in the lab.
-3. `BUILD-003` — User and Server definitions layered on the same Core build.
+2. `BUILD-003` — User and Server definitions layered on the same Core build.
+3. `BUILD-006` — build only what changed, so the 25-minute cycle is not paid for every edit.

@@ -29,7 +29,8 @@ check() {
 }
 
 echo "starting vm $VMID"
-"$PYTHON" "$LAB" node-exec "qm start $VMID 2>&1 | tail -1; sleep 45; qm status $VMID"
+# qm start on a running VM exits non-zero; that is not a failure of this test.
+"$PYTHON" "$LAB" node-exec "qm start $VMID >/dev/null 2>&1 || true; sleep 45; qm status $VMID"
 
 echo "waiting for the guest to answer"
 address=""

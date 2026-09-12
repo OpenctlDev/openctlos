@@ -96,19 +96,23 @@ Accept this ADR only when all of the following are demonstrated and recorded in
 | # | Criterion | State (2026-09-12) |
 |---|---|---|
 | 1 | A Core image builds from a committed definition | **Met.** `./dev image core`; `bootc container lint` passes. Built from a git archive of HEAD, not yet from a fresh clone (the repository is private and the build host has no credentials). |
-| 2 | It boots unattended in the Proxmox lab on `x86_64` | In progress (`CORE-001`). |
-| 3 | Network, users and `octl system info` work, reporting the image digest | `octl system info` exists and is tested; the deployed digest is unverified until the image boots. |
+| 2 | It boots unattended in the Proxmox lab on `x86_64` | **Met.** `CORE-001`: a disk image built by `./dev disk core` boots VM 102 over UEFI (Secure Boot off) and survives a reboot. |
+| 3 | Network, users and `octl system info` work, reporting the image digest | **Mostly met.** DHCP works, SSH login works, `octl system info` reports the deployed digest from `/run/openctl/deployment`. Users still come from the disk-build customisation rather than the image definition (`CORE-002`). |
 | 4 | A second image deploys and the system rolls back to the first | Not started (`CORE-003`). |
-| 5 | Secure Boot demonstrated, or the gap documented with a plan | Gap documented (`docs/SECURITY.md` section 2). The test VM boots UEFI with Secure Boot off. |
+| 5 | Secure Boot demonstrated, or the gap documented with a plan | Gap documented (`docs/SECURITY.md` section 2). The test VM boots UEFI with Secure Boot off, confirmed on hardware-equivalent firmware in the lab. |
 | 6 | The same definition produces an `arm64` image | Not started; no ARM64 hardware in the lab (`docs/ARM.md`). |
 
-What the build already taught us about this base, independent of the boot result:
+What building and booting taught us about this base:
 
 - Replacing the base identity means the image must declare its own install defaults, because
   tooling can no longer infer them from the base distribution's `os-release`. That is a real
   cost of an independent identity, and it is cheap: one file in the image.
 - The build is a container build, so the whole definition is a reviewable, diffable file, and
   the base is pinned by digest. That was the main argument for this option and it holds.
+- Boot-time identity needs deliberate work: `bootc status` is root-only, so the system now
+  publishes its identity at boot for unprivileged readers, and the hostname had to be set
+  where this systemd actually reads it (`/etc/hostname`). Both are small, and both would have
+  been invisible without booting the thing.
 
 Tasks: `BUILD-001`, `CORE-001` … `CORE-003`, `PROX-001`.
 

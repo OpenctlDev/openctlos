@@ -30,3 +30,9 @@ Versioning: see [docs/RELEASES.md](docs/RELEASES.md).
 - OpenctlOS Core image definition (`build/images/core/`) and `./dev image core`
   (`BUILD-001`): Fedora bootc base pinned by digest, Openctl identity, in-image build record.
 - `octl system info` with `--json` (`core/cli/src/octl`) and its tests.
+- Bootable disk images (`./dev disk core`) via bootc-image-builder, and a guard that refuses
+  to build a disk from an image that does not match the sources.
+- `core/base/src/openctl-identity`: publishes system identity at boot to
+  `/run/openctl/deployment`, readable without root.
+- **OpenctlOS Core boots** (`CORE-001`): unattended on x86_64 in the lab, reporting its
+  edition, version, architecture and deployed digest, and surviving a reboot.

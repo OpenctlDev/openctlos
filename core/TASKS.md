@@ -12,8 +12,10 @@ Task ids use the prefix `CORE`. Subsystems use their own prefixes (`BOOT`, `BASE
 - [x] `BUILD-001` Core image builds from a committed definition — done 2026-09-12,
       `/.tasks/completed/BUILD-001.md` (owned by `build`, listed here because everything
       below depended on it)
-- [ ] `CORE-001` Core image boots unattended and identifies itself — `/.tasks/CORE-001.md`
-- [ ] `CORE-002` Network and first user come from the image definition, not from manual setup
+- [x] `CORE-001` Core image boots unattended and identifies itself — done 2026-09-12,
+      `/.tasks/completed/CORE-001.md`
+- [ ] `CORE-002` Network and first user come from the image definition, not from the
+      disk-build customisation, including working non-interactive `sudo`
 - [ ] `CORE-003` Stage a second image and roll back to the first, proving the deployment model
 
 ## Later

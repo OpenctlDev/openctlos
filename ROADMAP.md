@@ -34,11 +34,13 @@ Acceptance criteria:
 
 - [ ] ADR-0001 accepted with a boot experiment as evidence.
 - [ ] `./dev image core` produces a reproducible x86_64 image from a committed definition.
-- [ ] The image boots unattended in the Proxmox test lab.
-- [ ] Openctl branding is present at boot (bootloader, plymouth-equivalent, `/etc/os-release`).
-- [ ] Network comes up by DHCP; a static configuration path is documented.
+      (Builds from a committed definition: done. Reproducible: `BUILD-002`.)
+- [x] The image boots unattended in the Proxmox test lab. (2026-09-12, VM 102.)
+- [x] Openctl identity is present at boot: `/etc/os-release`, hostname, login banner.
+      (Bootloader and splash branding are not done.)
+- [ ] Network comes up by DHCP (done); a static configuration path is documented (`CORE-002`).
 - [ ] A non-root user is created; `sudo` works; SSH login works on the Server variant.
-- [ ] `octl system info` prints edition, version, architecture and image digest.
+- [x] `octl system info` prints edition, version, architecture and image digest.
 - [ ] Package and update foundations exist: the image records its source digest and can be
       re-deployed to the previous digest manually.
 - [ ] A User test VM and a Server test VM both boot from the same Core.
