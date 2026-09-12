@@ -33,6 +33,10 @@ ARG OPENCTL_SIGNING=development
 COPY build/images/core/usr/lib/bootc/install/20-openctlos.toml /usr/lib/bootc/install/20-openctlos.toml
 COPY build/images/core/etc/os-release /usr/lib/os-release
 COPY build/images/core/etc/issue /etc/issue
+# Default hostname. PID 1 in systemd 258 reads /etc/hostname only, so the image ships it;
+# /usr/lib/hostname is written too, for tools that read the vendor layer. The installer or
+# the user overrides /etc/hostname per machine.
+COPY build/images/core/etc/hostname /etc/hostname
 COPY core/cli/src/octl /usr/bin/octl
 COPY core/base/src/openctl-identity /usr/libexec/openctl-identity
 COPY core/base/src/openctl-identity.service /usr/lib/systemd/system/openctl-identity.service
