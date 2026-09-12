@@ -18,11 +18,18 @@ record_value() {
     echo "${value:-unknown}"
 }
 
+# Reporting the deployed digest is best-effort: bootc may be absent (a container), or refuse
+# to answer an unprivileged caller. Neither is a reason for `octl system info` to fail, so
+# every path returns success and an empty answer becomes "unknown" at the call site.
 deployed_digest() {
-    if command -v bootc >/dev/null 2>&1; then
-        bootc status --json 2>/dev/null \
-            | sed -n 's/.*"imageDigest": *"\([^"]*\)".*/\1/p' | head -1
+    command -v bootc >/dev/null 2>&1 || return 0
+    local status=""
+    status="$(bootc status --json 2>/dev/null || true)"
+    if [ -z "$status" ] && command -v sudo >/dev/null 2>&1; then
+        status="$(sudo -n bootc status --json 2>/dev/null || true)"
     fi
+    [ -n "$status" ] || return 0
+    printf '%s' "$status" | sed -n 's/.*"imageDigest": *"\([^"]*\)".*/\1/p' | head -1 || true
 }
 
 usage() {
@@ -66,7 +73,7 @@ case "${1:-}" in
     system)
         case "${2:-}" in
             info)
-                DEPLOYED="$(deployed_digest)"
+                DEPLOYED="$(deployed_digest || true)"
                 if [ "${3:-}" = "--json" ]; then system_info_json; else system_info_text; fi
                 ;;
             update|rollback)
