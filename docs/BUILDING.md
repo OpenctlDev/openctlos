@@ -51,6 +51,11 @@ and `./dev disk` produces what a device **boots the first time**. They are separ
 because the disk build runs a privileged container that writes partition tables, and no
 ordinary image build should need that privilege.
 
+`./dev disk` refuses to build from an image whose recorded source commit differs from the
+sources it is running against. That check exists because a failed image build once left the
+previous image under the same tag, and a disk was built, published and booted from stale
+content before anyone noticed.
+
 Two podman storages: `./dev image` builds rootless, while the disk builder runs as root and
 reads root's storage. `./dev disk` hands the image over (`podman save` into `sudo podman
 load`) rather than forcing image builds to run as root.

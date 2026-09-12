@@ -40,6 +40,28 @@ BUILDER="quay.io/centos-bootc/bootc-image-builder:latest"
 command -v podman >/dev/null 2>&1 || { echo "podman is required (see ./dev setup)" >&2; exit 1; }
 podman image exists "$IMAGE" || { echo "no image $IMAGE; run ./dev image $EDITION first" >&2; exit 1; }
 
+# Refuse to build a disk from an image that does not match the sources.
+#
+# This exists because it already happened: an image build failed, the tag still pointed at the
+# previous image, and a disk was built, published and booted from stale content before anyone
+# noticed. A disk image is expensive to produce and slow to verify, so the check is here.
+if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    SOURCE_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
+elif [ -r "$ROOT/.openctl-source-commit" ]; then
+    SOURCE_COMMIT="$(cat "$ROOT/.openctl-source-commit")"
+else
+    SOURCE_COMMIT=""
+fi
+
+IMAGE_COMMIT="$(podman run --rm --entrypoint /bin/sh "$IMAGE"     -c 'sed -n "s/^source_commit=//p" /usr/lib/openctl/build-record' 2>/dev/null | head -1 || true)"
+
+if [ -n "$SOURCE_COMMIT" ] && [ -n "$IMAGE_COMMIT" ] && [ "$SOURCE_COMMIT" != "$IMAGE_COMMIT" ]; then
+    echo "refusing to build a disk from a stale image" >&2
+    echo "  sources are at $SOURCE_COMMIT, the image was built from $IMAGE_COMMIT" >&2
+    echo "  run ./dev image $EDITION and check that it succeeds" >&2
+    exit 1
+fi
+
 # The first boot needs a way in. A disk built without a key is only useful from the console,
 # which is not something CI can drive, so the key is required and never committed.
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519.pub}"

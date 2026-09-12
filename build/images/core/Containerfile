@@ -34,6 +34,8 @@ COPY build/images/core/usr/lib/bootc/install/20-openctlos.toml /usr/lib/bootc/in
 COPY build/images/core/etc/os-release /usr/lib/os-release
 COPY build/images/core/etc/issue /etc/issue
 COPY core/cli/src/octl /usr/bin/octl
+COPY core/base/src/openctl-identity /usr/libexec/openctl-identity
+COPY core/base/src/openctl-identity.service /usr/lib/systemd/system/openctl-identity.service
 
 RUN set -eux; \
     mkdir -p /usr/lib/openctl; \

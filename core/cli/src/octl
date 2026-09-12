@@ -21,7 +21,18 @@ record_value() {
 # Reporting the deployed digest is best-effort: bootc may be absent (a container), or refuse
 # to answer an unprivileged caller. Neither is a reason for `octl system info` to fail, so
 # every path returns success and an empty answer becomes "unknown" at the call site.
+DEPLOYMENT=/run/openctl/deployment
+
 deployed_digest() {
+    # Prefer the identity published at boot: it is world-readable, so `octl system info` does
+    # not need root to say what the system is running (core/base/src/openctl-identity).
+    if [ -r "$DEPLOYMENT" ]; then
+        published="$(sed -n 's/^deployed_digest=//p' "$DEPLOYMENT" | head -1)"
+        if [ -n "$published" ] && [ "$published" != "unknown" ]; then
+            printf '%s' "$published"
+            return 0
+        fi
+    fi
     command -v bootc >/dev/null 2>&1 || return 0
     local status=""
     status="$(bootc status --json 2>/dev/null || true)"
