@@ -1,10 +1,10 @@
 # CORE-001 — Core image boots and identifies itself
 
-Status:        Not started
+Status:        Active
 Component:     core
 Context:       core/CONTEXT.md
 Owner:         unassigned
-Dependencies:  BUILD-001, PROX-001
+Dependencies:  BUILD-001 (done), PROX-001 (done)
 
 ## Goal
 
@@ -74,8 +74,52 @@ names identical to the contract so that the aggregator can adopt them later with
 
 ## Progress
 
-Not started.
+2026-09-12
+
+- A bootable disk image exists: `./dev disk core` runs bootc-image-builder against the built
+  OCI image and produces a 1.3 GB qcow2.
+- `lab.py publish-disk` moves it to the node; `lab.py vm-create openctlos-test-core-x86`
+  creates VM 102 from its definition (UEFI, Secure Boot off).
+- **OpenctlOS Core booted.** `/etc/os-release` on the running system reports
+  `NAME="OpenctlOS"`, `PRETTY_NAME="OpenctlOS core 0.1.0-dev"`, `ID=openctlos`. The guest
+  takes DHCP and accepts SSH with the key the disk build injected.
+- `tests/boot/test_core_boot.sh` drives the lab to boot the VM and assert identity, the
+  deployed digest and survival of a reboot.
+
+Defects found by booting, both fixed:
+
+1. `octl system info` exited 1 with no output on the real system: `bootc status` refuses an
+   unprivileged caller, and `set -euo pipefail` turned that into a failure. Reporting the
+   deployed digest is best-effort now, with a regression test that puts a failing `bootc` on
+   `PATH`.
+2. `lab.py sync` wiped the guest tree but could not remove root-owned build output, then
+   reported success anyway, leaving the build host unusable until it was re-synced. It now
+   preserves `.build`, restores executable bits, and reports failure.
+
+Remaining before this task is complete: rebuild the disk with the fixed `octl`, redeploy
+VM 102 from it, and run `tests/boot/test_core_boot.sh` to completion, including the reboot
+check. The first boot used an image whose `octl` was broken, so the identity criterion is not
+yet met by evidence.
 
 ## Handoff
 
-Nothing to hand off yet.
+If you are picking this up: the disk rebuild is the only step left before the boot test can
+pass end to end.
+
+```bash
+python infrastructure/proxmox/scripts/lab.py sync 101
+python infrastructure/proxmox/scripts/lab.py guest-exec 101 "cd ~/openctlos && ./dev image core && ./dev disk core --ssh-key /home/openctl/.ssh/authorized_keys"
+MSYS_NO_PATHCONV=1 python infrastructure/proxmox/scripts/lab.py publish-disk 101 /home/openctl/openctlos/.build/disk/core/qcow2/disk.qcow2 openctlos-core.qcow2
+python infrastructure/proxmox/scripts/lab.py node-exec "qm stop 102; qm destroy 102"
+python infrastructure/proxmox/scripts/lab.py vm-create openctlos-test-core-x86
+bash tests/boot/test_core_boot.sh 102
+```
+
+Do not repeat:
+
+- On Git Bash, prefix commands that pass absolute guest paths with `MSYS_NO_PATHCONV=1`, or
+  the path is rewritten to a Windows path before it reaches the guest.
+- `bootc-image-builder` reads root's container storage; `./dev disk` hands the rootless image
+  over automatically, so do not run the image build as root to work around it.
+- The disk build takes several minutes and needs the base image pulled; both are cached on
+  VM 101.
