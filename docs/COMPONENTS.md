@@ -19,7 +19,7 @@ component; `./dev context <id> --bundle` writes it to a single file.
 | `core.accounts` | [`core/accounts`](../core/accounts) | Local users, groups, guest sessions, PAM and session lifecycle. | core | planned | [context](../core/accounts/CONTEXT.md) |
 | `core.update` | [`core/update`](../core/update) | Transactional image updates, verification, staging, health checks and rollback. | core | architecture-only | [context](../core/update/CONTEXT.md) |
 | `core.recovery` | [`core/recovery`](../core/recovery) | Recovery environment - repair, rollback, restore, reset, reinstall, diagnostics. | core | planned | [context](../core/recovery/CONTEXT.md) |
-| `core.cli` | [`core/cli`](../core/cli) | octl, the unified management CLI for both editions. | core | architecture-only | [context](../core/cli/CONTEXT.md) |
+| `core.cli` | [`core/cli`](../core/cli) | octl, the unified management CLI for both editions. | core | active | [context](../core/cli/CONTEXT.md) |
 | `desktop` | [`desktop`](../desktop) | OpenctlOS User desktop layer - compositor, shell, design system, window management, portals. | user | architecture-only | [context](../desktop/CONTEXT.md) |
 | `desktop.compositor` | [`desktop/compositor`](../desktop/compositor) | Wayland session - outputs, input routing, rendering, protocols, display configuration. | user | architecture-only | [context](../desktop/compositor/CONTEXT.md) |
 | `desktop.design-system` | [`desktop/design-system`](../desktop/design-system) | The single source of visual values - tokens, materials, motion, components, icons. | user | architecture-only | [context](../desktop/design-system/CONTEXT.md) |
@@ -58,7 +58,7 @@ component; `./dev context <id> --bundle` writes it to a single file.
 | `installer` | [`installer`](../installer) | OS installer - guided, unattended and OEM installation for both editions. | core | planned | [context](../installer/CONTEXT.md) |
 | `packaging` | [`packaging`](../packaging) | System content definitions, application manifests, repository layout and signing policy. | core | architecture-only | [context](../packaging/CONTEXT.md) |
 | `platform` | [`platform`](../platform) | Architecture-specific support for x86_64 and arm64. | core | planned | [context](../platform/CONTEXT.md) |
-| `build` | [`build`](../build) | Image, rootfs and ISO build system, plus toolchains. | core | architecture-only | [context](../build/CONTEXT.md) |
+| `build` | [`build`](../build) | Image, rootfs and ISO build system, plus toolchains. | core | active | [context](../build/CONTEXT.md) |
 | `infrastructure` | [`infrastructure`](../infrastructure) | Development and delivery infrastructure - lab, CI, package repository, update server. | infra | architecture-only | [context](../infrastructure/CONTEXT.md) |
 | `infrastructure.proxmox` | [`infrastructure/proxmox`](../infrastructure/proxmox) | The Proxmox development lab - hosts, VMs, networks and their reproducible definitions. | infra | architecture-only | [context](../infrastructure/proxmox/CONTEXT.md) |
 | `tests` | [`tests`](../tests) | Cross-component integration, system, boot, desktop and hardware suites. | core | architecture-only | [context](../tests/CONTEXT.md) |

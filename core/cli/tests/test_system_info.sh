@@ -47,6 +47,9 @@ json="$("$OCTL" system info --json)"
 check "json carries the contract field names" '"imageDigest"' "$json"
 check "json carries the edition"              '"edition": "core"' "$json"
 check "json carries the source commit"        '"sourceCommit": "abc1234"' "$json"
+# The deployed digest is not the base digest. Reporting the base digest here would be a wrong
+# value presented as a current one, which the shell and CLI rules both forbid.
+check "unknown deployed digest is not faked" '"imageDigest": "unknown"' "$json"
 python_bin=""
 for candidate in python3 python py; do
     if "$candidate" -c "import sys" >/dev/null 2>&1; then python_bin="$candidate"; break; fi

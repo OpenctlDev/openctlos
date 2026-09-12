@@ -2,7 +2,7 @@
 component: build
 path: build
 edition: core
-status: architecture-only
+status: active
 stability: experimental
 summary: Image, rootfs and ISO build system, plus toolchains.
 owns:
@@ -20,5 +20,7 @@ dependencies:
 adrs:
 - ADR-0001
 - ADR-0004
-languages: []
+languages:
+- containerfile
+- bash
 tasks_prefix: BUILD

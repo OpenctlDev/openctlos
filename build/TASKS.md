@@ -8,10 +8,11 @@ Task ids use the prefix `BUILD`.
 
 ## Next
 
-- [ ] `BUILD-001` Core image definition that builds from a clean clone, inputs pinned by
-      digest — `/.tasks/BUILD-001.md`
-- [ ] `BUILD-002` Build record inside the image (base digest, component and toolchain
-      versions) plus a digest-stability check run twice in CI
+- [x] `BUILD-001` Core image definition that builds from a committed tree, inputs pinned by
+      digest — first successful build 2026-09-12, `/.tasks/completed/BUILD-001.md`
+- [ ] `BUILD-002` Deterministic build metadata so two builds of one commit produce the same
+      digest, plus the twice-in-CI stability check. The build record itself already ships in
+      the image; the injected build date is what breaks reproducibility.
 - [ ] `BUILD-003` User and Server definitions layered on the same Core build
 
 ## Later
@@ -24,5 +25,6 @@ Task ids use the prefix `BUILD`.
 
 ## Blocked
 
-- [ ] `BUILD-001` is gated on ADR-0001's base choice; it is also the experiment that lets
-      ADR-0001 be accepted, so it is written to be cheap to redo against the fallback base.
+- [ ] Booting what we build (`CORE-001`) is blocked on lab memory: the node cannot run a test
+      VM alongside the build host. See `infrastructure/proxmox/STATUS.md`.
+- [ ] ARM64 builds (`BUILD-004`) are blocked on hardware; the lab node is x86_64 only.

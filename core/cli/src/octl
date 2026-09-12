@@ -40,7 +40,7 @@ system_info_json() {
     printf '  "edition": "%s",\n' "$(record_value edition)"
     printf '  "version": "%s",\n' "$(record_value version)"
     printf '  "architecture": "%s",\n' "$(record_value architecture)"
-    printf '  "imageDigest": "%s",\n' "${DEPLOYED:-$(record_value base_digest)}"
+    printf '  "imageDigest": "%s",\n' "${DEPLOYED:-unknown}"
     printf '  "baseImage": "%s",\n' "$(record_value base_image)"
     printf '  "baseDigest": "%s",\n' "$(record_value base_digest)"
     printf '  "sourceCommit": "%s",\n' "$(record_value source_commit)"
@@ -52,7 +52,7 @@ system_info_json() {
 
 system_info_text() {
     printf 'OpenctlOS %s %s (%s)\n' "$(record_value edition)" "$(record_value version)" "$(record_value architecture)"
-    printf '  image digest   %s\n' "${DEPLOYED:-$(record_value base_digest)}"
+    printf '  image digest   %s\n' "${DEPLOYED:-unknown (not a deployed system)}"
     printf '  built from     %s@%s\n' "$(record_value base_image)" "$(record_value base_digest)"
     printf '  source commit  %s\n' "$(record_value source_commit)"
     printf '  built          %s\n' "$(record_value build_date)"

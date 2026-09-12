@@ -2,7 +2,7 @@
 component: core.cli
 path: core/cli
 edition: core
-status: architecture-only
+status: active
 stability: experimental
 summary: octl, the unified management CLI for both editions.
 owns:
@@ -29,7 +29,8 @@ dependencies:
 - core.networking
 adrs:
 - ADR-0006
-languages: []
+languages:
+- bash
 tasks_prefix: OCTL
 notes: 'octl is a client, never an implementation. If a subcommand needs logic that is not
 
@@ -50,6 +51,7 @@ open_questions:
 - Whether `octl` shells out to standard tools or speaks to their APIs directly per area.
 - Output stability policy: which fields of `--json` are covered by compatibility guarantees.
 first_tasks:
-- Implement `octl system info` reporting edition, version, architecture, image digest and signing identity.
-- Add the `--json` output contract and a golden-output test for `system info`.
+- 'Done: `octl system info` with `--json`, reading the image build record. Source in `src/octl`, tests
+  in `tests/`.'
+- Read the deployed digest from bootc on a real system, and cover it with a test that runs inside an image.
 - Implement `octl system update` and `octl system rollback` against the update-service contract.

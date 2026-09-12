@@ -5,7 +5,7 @@
 octl, the unified management CLI for both editions.
 
 Path: `core/cli`
-Edition: `core` · Status: `architecture-only` · Stability: `experimental`
+Edition: `core` · Status: `active` · Stability: `experimental`
 Task prefix: `OCTL`
 
 Read the inherited instructions first:
@@ -51,7 +51,7 @@ Contracts:
 
 ## Languages and frameworks
 
-Not chosen yet. Introducing one requires an ADR.
+bash
 
 ## Notes for this component
 

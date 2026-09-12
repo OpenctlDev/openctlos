@@ -5,12 +5,16 @@ State: `architecture-only`
 
 ## Summary
 
-No implementation. Subsystem boundaries, the contracts Core provides, and the shared-core
-rule are documented. Nothing boots yet: the first Core image is the v0.1 milestone.
+A Core **image** exists and identifies itself; nothing **boots** yet. Subsystem boundaries,
+the contracts Core provides, and the shared-core rule are documented.
 
 ## Working
 
-- nothing yet
+- The Core image builds from a committed definition (`BUILD-001`, `build/STATUS.md`).
+- Openctl identity in the image: `os-release`, login banner, build record.
+- `octl system info` and `octl system info --json` report edition, version, architecture,
+  base image and digest, source commit, build date and signing identity, with tests
+  (`./dev test core.cli`).
 
 ## Partial
 
@@ -39,13 +43,13 @@ rule are documented. Nothing boots yet: the first Core image is the v0.1 milesto
 | `core.accounts` | planned |
 | `core.update` | architecture-only, contract drafted |
 | `core.recovery` | planned |
-| `core.cli` | architecture-only |
+| `core.cli` | active: `octl system info` implemented and tested |
 
 ## Next
 
-1. `BUILD-001` — build a Core image from a committed definition (blocks everything else).
-2. `CORE-001` — boot it unattended in the lab and report identity through `octl system info`.
-3. `CORE-002` — bring up networking and create the first non-root user from the definition.
-4. `CORE-003` — stage a second image and roll back to the first, by hand, to prove the model.
+1. `CORE-001` — produce a bootable disk image with `bootc-image-builder` and boot it
+   unattended in the lab. Blocked on lab memory, not on the build.
+2. `CORE-002` — bring up networking and create the first non-root user from the definition.
+3. `CORE-003` — stage a second image and roll back to the first, by hand, to prove the model.
 
 Task files live in `/.tasks/`.

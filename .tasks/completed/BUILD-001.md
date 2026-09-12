@@ -1,10 +1,10 @@
 # BUILD-001 — Core image builds from a committed definition
 
-Status:        Not started
+Status:        Complete (2026-09-12)
 Component:     build
 Context:       build/CONTEXT.md
 Owner:         unassigned
-Dependencies:  PROX-001 (build host sizing), PROX-003 (build host)
+Dependencies:  PROX-001 (audit, done), PROX-003 (build host, done)
 
 ## Goal
 
@@ -74,8 +74,45 @@ None yet. The image records its build metadata, which `core.cli` will later read
 
 ## Progress
 
-Not started.
+Complete. `./dev image core` builds the Core image from `build/images/core/Containerfile`.
+First successful build: 2026-09-12, commit `ed9a4be`, on the lab build host (VM 101),
+digest `sha256:a9c1c3c45e3151adda3d1b6d552d36f7e9c357591449c7cb47655867abe49b1d`.
+`bootc container lint` passed with 14 checks.
+
+Acceptance criteria, honestly:
+
+- builds from a committed tree — yes, via `lab.py sync` (git archive of HEAD) and on any
+  machine with podman. Not yet proven from a fresh `git clone`, because the repository is
+  private and the build host has no credentials.
+- every external input pinned by digest — yes, base image pinned; `BASE_IMAGE`/`BASE_DIGEST`
+  are build args with committed defaults.
+- digest-addressed artifact plus a build record — yes, `/usr/lib/openctl/build-record`.
+- no desktop, apps or server content — yes, the definition references neither.
+- prerequisites checked by `./dev setup` — yes, it now reports podman.
+- documentation matches behaviour — `build/STATUS.md` updated, including what does not work.
+
+## Defects this task exposed, and what was done
+
+1. ARGs declared before `FROM` leave scope, so the build record step failed with
+   `BASE_IMAGE: unbound variable`. Fixed by re-declaring them after `FROM`.
+2. Outside a git work tree the script labelled builds `unknown-dirty`. Fixed: it now uses the
+   commit that `lab.py sync` records, and reports `unknown` only when it genuinely cannot
+   tell.
+3. `octl system info` reported the **base** digest as the deployed image digest when bootc
+   status was unavailable. That is a wrong value shown as a current one, so it now reports
+   `unknown`, with a test to keep it that way.
+4. The octl source lived under `build/images/`, which made the build system the owner of a
+   CLI. Moved to `core/cli/src/octl`, with the build context now the repository root.
 
 ## Handoff
 
-Nothing to hand off yet.
+The next step is `BUILD-002`: two builds of the same commit still produce different digests,
+because the build date is injected. Derive it from the commit (or pass `SOURCE_DATE_EPOCH`),
+then build twice in CI and compare.
+
+After that, `CORE-001` needs a **bootable** artifact, not an OCI image: use
+`bootc-image-builder` to produce a disk image, then boot it in the lab. That is blocked on
+lab memory (`infrastructure/proxmox/STATUS.md`), not on this component.
+
+Do not repeat: the base image pull is about 2 GB and takes several minutes on the lab link.
+It is cached on VM 101, so rebuilds are fast.

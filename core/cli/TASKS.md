@@ -11,8 +11,8 @@ more than one line gets its own file in `/.tasks/`.
 
 ## Next
 
-- [ ] `OCTL-001` Implement `octl system info` reporting edition, version, architecture, image digest and signing identity.
-- [ ] `OCTL-002` Add the `--json` output contract and a golden-output test for `system info`.
+- [ ] `OCTL-001` Done: `octl system info` with `--json`, reading the image build record. Source in `src/octl`, tests in `tests/`.
+- [ ] `OCTL-002` Read the deployed digest from bootc on a real system, and cover it with a test that runs inside an image.
 - [ ] `OCTL-003` Implement `octl system update` and `octl system rollback` against the update-service contract.
 
 ## Later

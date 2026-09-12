@@ -245,7 +245,7 @@ components:
   core.cli:
     path: core/cli
     edition: core
-    status: architecture-only
+    status: active
     stability: experimental
     summary: octl, the unified management CLI for both editions.
     owns:
@@ -260,7 +260,7 @@ components:
     consumes: [update-service, system-status, network-status, display-service, store-api, account-service, cloud-drive, session-api]
     dependencies: [core.update, core.base, core.networking]
     adrs: [ADR-0006]
-    languages: []
+    languages: [bash]
     tasks_prefix: OCTL
     docs: generated
     notes: |
@@ -275,8 +275,8 @@ components:
       - Whether `octl` shells out to standard tools or speaks to their APIs directly per area.
       - Output stability policy: which fields of `--json` are covered by compatibility guarantees.
     first_tasks:
-      - Implement `octl system info` reporting edition, version, architecture, image digest and signing identity.
-      - Add the `--json` output contract and a golden-output test for `system info`.
+      - "Done: `octl system info` with `--json`, reading the image build record. Source in `src/octl`, tests in `tests/`."
+      - Read the deployed digest from bootc on a real system, and cover it with a test that runs inside an image.
       - Implement `octl system update` and `octl system rollback` against the update-service contract.
 
   desktop:
@@ -1177,7 +1177,7 @@ components:
   build:
     path: build
     edition: core
-    status: architecture-only
+    status: active
     stability: experimental
     summary: Image, rootfs and ISO build system, plus toolchains.
     owns:
@@ -1191,7 +1191,7 @@ components:
     consumes: []
     dependencies: [packaging, platform]
     adrs: [ADR-0001, ADR-0004]
-    languages: []
+    languages: [containerfile, bash]
     tasks_prefix: BUILD
     docs: handwritten
 

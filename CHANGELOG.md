@@ -25,3 +25,8 @@ Versioning: see [docs/RELEASES.md](docs/RELEASES.md).
 - Task infrastructure under `.tasks/` with stable task IDs.
 - Proxmox development lab audited read-only (`PROX-001`): capacity, storage, networks and
   the existing VM inventory recorded in `infrastructure/proxmox/`.
+- Lab build host `openctlos-build-x86` (VM 101) and `infrastructure/proxmox/scripts/lab.py`
+  for reaching the node and our guests.
+- OpenctlOS Core image definition (`build/images/core/`) and `./dev image core`
+  (`BUILD-001`): Fedora bootc base pinned by digest, Openctl identity, in-image build record.
+- `octl system info` with `--json` (`core/cli/src/octl`) and its tests.

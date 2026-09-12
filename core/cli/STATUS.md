@@ -3,11 +3,11 @@
 # Status — `core.cli`
 
 Last reviewed: 2026-09-12
-State: `architecture-only`
+State: `active`
 
 ## Summary
 
-Architecture and interfaces are documented; no implementation yet.
+Implementation in progress.
 
 ## Working
 
