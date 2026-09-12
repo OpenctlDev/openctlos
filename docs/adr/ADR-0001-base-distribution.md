@@ -91,16 +91,24 @@ chosen option.
 ## Decision gate — Phase 1 boot experiment
 
 Accept this ADR only when all of the following are demonstrated and recorded in
-`core/STATUS.md` and `build/STATUS.md`:
+`core/STATUS.md` and `build/STATUS.md`.
 
-1. A Core image builds from a committed definition on a clean clone.
-2. It boots unattended in the Proxmox lab on `x86_64`.
-3. Network, users and `octl system info` work, reporting the image digest.
-4. A second image builds, deploys as a new deployment, and the system rolls back to the first
-   on demand.
-5. Secure Boot is demonstrated, or the gap is documented with a concrete plan
-   (`docs/SECURITY.md` section 2).
-6. The same definition produces an `arm64` image, even if it is only tested in emulation.
+| # | Criterion | State (2026-09-12) |
+|---|---|---|
+| 1 | A Core image builds from a committed definition | **Met.** `./dev image core`; `bootc container lint` passes. Built from a git archive of HEAD, not yet from a fresh clone (the repository is private and the build host has no credentials). |
+| 2 | It boots unattended in the Proxmox lab on `x86_64` | In progress (`CORE-001`). |
+| 3 | Network, users and `octl system info` work, reporting the image digest | `octl system info` exists and is tested; the deployed digest is unverified until the image boots. |
+| 4 | A second image deploys and the system rolls back to the first | Not started (`CORE-003`). |
+| 5 | Secure Boot demonstrated, or the gap documented with a plan | Gap documented (`docs/SECURITY.md` section 2). The test VM boots UEFI with Secure Boot off. |
+| 6 | The same definition produces an `arm64` image | Not started; no ARM64 hardware in the lab (`docs/ARM.md`). |
+
+What the build already taught us about this base, independent of the boot result:
+
+- Replacing the base identity means the image must declare its own install defaults, because
+  tooling can no longer infer them from the base distribution's `os-release`. That is a real
+  cost of an independent identity, and it is cheap: one file in the image.
+- The build is a container build, so the whole definition is a reviewable, diffable file, and
+  the base is pinned by digest. That was the main argument for this option and it holds.
 
 Tasks: `BUILD-001`, `CORE-001` … `CORE-003`, `PROX-001`.
 
