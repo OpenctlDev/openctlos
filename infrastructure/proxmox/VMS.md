@@ -28,6 +28,26 @@ Notes:         Sized deliberately small. The node has little free memory because
                why lab.py tunnels through the node.
 ```
 
+### openctlos-test-core-x86
+
+```text
+VM ID:         102
+Purpose:       boot the OpenctlOS Core disk image and verify identity (CORE-001)
+Resources:     2 vCPU / 4096 MB / 20 GB on local, UEFI (ovmf, q35), Secure Boot off
+OS:            the OpenctlOS Core disk image itself, imported from
+               /var/lib/vz/template/openctlos/openctlos-core.qcow2
+Login:         user `openctl`, SSH key only (injected by the disk build)
+Network:       vmbr0, DHCP, tagged `openctlos`
+Autostart:     no
+Disposable:    yes - destroy and recreate it per test run
+Recreate with: python infrastructure/proxmox/scripts/lab.py vm-create openctlos-test-core-x86
+               (definition: infrastructure/proxmox/vms/openctlos-test-core-x86.yaml)
+Test with:     bash tests/boot/test_core_boot.sh 102
+Notes:         First booted 2026-09-12 from image digest sha256:b73c693c…; /etc/os-release
+               reports OpenctlOS. Secure Boot is off, which is part of the gap recorded in
+               docs/SECURITY.md section 2.
+```
+
 Reserved id range for this project: **101 and upward**, staying clear of VM 100. Further
 machines planned in `STATUS.md` (test targets, package repository) are added here when they
 exist, together with the command that recreates them.

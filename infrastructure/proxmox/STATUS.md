@@ -1,7 +1,7 @@
 # Status — `infrastructure.proxmox`
 
 Last reviewed: 2026-09-12
-State: `active` — audited, build host running
+State: `active` — build host and Core test VM running
 
 ## Summary
 
@@ -42,7 +42,11 @@ this project will use 900–999 to stay clear of the existing numbering.
 ## Working
 
 - API and SSH access to the node from a developer machine over the tailnet.
-- `openctlos-build-x86` (VM 101) runs Debian 13 with 4 vCPU, 120 GB disk and ballooned memory.
+- `openctlos-build-x86` (VM 101): Debian 13, 4 vCPU, 8 GB (ballooning off), 120 GB disk.
+  Builds both the OCI image and the bootable disk image.
+- `openctlos-test-core-x86` (VM 102): boots the OpenctlOS Core disk image over UEFI.
+- `lab.py vm-create` builds either from its definition in `vms/`; `publish-disk` moves a
+  built disk from the build host to the node over the lab bridge.
 - `lab.py` reaches the guest by tunnelling through the node, because the guest subnet is not
   routable from a developer machine.
 - Storage capacity is ample for images, ISOs and several disposable test VMs.
@@ -51,11 +55,10 @@ this project will use 900–999 to stay clear of the existing numbering.
 
 ## Partial
 
-- `scripts/lab.py` covers audit, VM listing and command execution on the node and in our
-  guests. VM creation itself is still manual: `PROX-002` turns the `PROX-003` steps into a
-  definition-driven script.
-- Memory for the build host comes from ballooning headroom, not from spare capacity. It works,
-  but a second concurrent test VM will not fit until the node has more free memory.
+- `scripts/lab.py` covers audit, VM listing, node and guest commands, tree sync, disk
+  publishing and VM creation from definitions. Destroying and recreating a disposable test
+  VM per run is not scripted yet.
+- Certificate verification is still disabled when talking to the API (`PROX-002`).
 
 ## Broken
 
@@ -63,11 +66,9 @@ this project will use 900–999 to stay clear of the existing numbering.
 
 ## Blocking
 
-1. **Memory.** 3.4 GB was free at audit time: VM 100 reserves 85000 MB with no ballooning.
-   The build host works within that (1–4 GB, ballooned), but it is tight, and disposable
-   test VMs for `CORE-001` still need roughly 4–8 GB each. Until the owner enables ballooning
-   on VM 100, lowers its allocation, or adds RAM, system and boot tests cannot run alongside
-   the build host. **Do not change VM 100** — it is an unrelated workload.
+1. **Memory — resolved 2026-09-12.** VM 100's allocation was reduced by its owner; the node
+   now reports about 15.6 GB free. The build host runs with 8 GB and the test VM with 4 GB.
+   VM 100 remains not ours to change.
 2. **No ARM64 capacity.** The node is x86_64 only. ARM64 builds will need emulation (slow) or
    separate hardware; recorded as a constraint in `docs/ARM.md`.
 3. **TLS verification.** The audit used the node's self-signed certificate without
@@ -90,8 +91,7 @@ which is the normal case. Disk comes from `local`, which has 1.6 TB free.
 
 ## Next
 
-1. `PROX-002` — turn the build-host creation into a definition-driven script, and fix
-   certificate verification while doing it.
-2. Resolve the memory constraint with the host's owner, so that test VMs can run
-   (blocks `CORE-001`, not `BUILD-001`).
-3. `PROX-008` — isolated lab bridge, so test VMs cannot reach the LAN or the internet.
+1. `PROX-002` — pin the API certificate instead of disabling verification, and script the
+   destroy/recreate cycle for disposable test VMs.
+2. `PROX-008` — isolated lab bridge, so test VMs cannot reach the LAN or the internet.
+3. `PROX-005` — lab package repository and update server, for end-to-end update tests.
