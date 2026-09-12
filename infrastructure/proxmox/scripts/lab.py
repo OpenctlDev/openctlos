@@ -11,7 +11,7 @@ Credentials come from the git-ignored .env at the repository root (see .env.exam
 Nothing here prints a credential, and nothing here writes to the host unless the subcommand
 says so.
 
-Safety: every write path refuses to touch a VM id that is not in OWNED_VMIDS. The lab host
+Safety: every write path refuses to touch a VM without a definition in infrastructure/proxmox/vms/. The lab host
 runs unrelated workloads (VM 100), and they are not ours - see AGENTS.md in this directory.
 
 The guest network is not routable from a developer machine, so guest commands are tunnelled
@@ -221,8 +221,7 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
     import subprocess
     import tempfile
 
-    if vmid not in OWNED_VMIDS:
-        sys.exit(f"vm {vmid} is not in OWNED_VMIDS - refusing to touch a machine that is not ours")
+    require_ours(vmid)
 
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"],
