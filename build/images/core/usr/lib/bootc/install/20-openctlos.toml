@@ -1,0 +1,12 @@
+# OpenctlOS install defaults.
+#
+# The image carries its own Openctl identity, so tooling cannot infer defaults from a base
+# distribution's os-release. State them here instead, where they also apply to `bootc install`
+# on real hardware and not only to disk-image builds.
+#
+# Root filesystem: xfs. It is the filesystem the bootc stack is best tested against, and the
+# update model in ADR-0004 gets rollback from deployments rather than from filesystem
+# snapshots, so a snapshotting filesystem buys us nothing at this layer. Revisit if quotas,
+# per-subvolume policy or user-data snapshots become requirements; that would be an ADR.
+[install.filesystem.root]
+type = "xfs"

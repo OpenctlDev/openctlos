@@ -28,6 +28,9 @@ ARG OPENCTL_SIGNING=development
 # is, at boot and in `octl system info`.
 # Paths are relative to the repository root: the build context is the repository, so that
 # core/cli owns the octl source rather than the build system owning a copy of it.
+# Install defaults must be explicit: replacing the base identity means nothing downstream can
+# infer them from the base distribution any more.
+COPY build/images/core/usr/lib/bootc/install/20-openctlos.toml /usr/lib/bootc/install/20-openctlos.toml
 COPY build/images/core/etc/os-release /usr/lib/os-release
 COPY build/images/core/etc/issue /etc/issue
 COPY core/cli/src/octl /usr/bin/octl

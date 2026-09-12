@@ -57,10 +57,20 @@ disk use in `STATUS.md` so the next person can size the next machine from eviden
 ## Commands
 
 ```bash
-./dev context infrastructure.proxmox
+python infrastructure/proxmox/scripts/lab.py audit                  # measured capacity, read-only
+python infrastructure/proxmox/scripts/lab.py vms                    # what exists, and whose it is
+python infrastructure/proxmox/scripts/lab.py vm-create <name>       # from vms/<name>.yaml
+python infrastructure/proxmox/scripts/lab.py sync 101               # committed tree into a guest
+python infrastructure/proxmox/scripts/lab.py guest-exec 101 "<cmd>"
+python infrastructure/proxmox/scripts/lab.py publish-disk 101 <path> <name>
 ```
 
-VM lifecycle commands land with `PROX-002`; until then, document any manual step you took.
+Requires `pip install paramiko pyyaml`. Guest commands tunnel through the node, because the
+guest subnet is not routable from a developer machine.
+
+**Ownership is decided by the definitions in `vms/`.** A VM with no definition there is not
+ours, and every write path in `lab.py` refuses it. To add a machine, write its definition
+first, then create it, then record it in `VMS.md`.
 
 ## Before you finish
 
