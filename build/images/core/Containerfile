@@ -36,6 +36,7 @@ COPY build/images/core/etc/issue /etc/issue
 COPY core/cli/src/octl /usr/bin/octl
 COPY core/base/src/openctl-identity /usr/libexec/openctl-identity
 COPY core/base/src/openctl-identity.service /usr/lib/systemd/system/openctl-identity.service
+COPY core/base/src/systemd/10-openctlos-hostname.conf /usr/lib/systemd/system.conf.d/10-openctlos-hostname.conf
 
 RUN set -eux; \
     mkdir -p /usr/lib/openctl; \
@@ -52,7 +53,6 @@ RUN set -eux; \
     sed -i "s/@VERSION@/${OPENCTL_VERSION}/g; s/@EDITION@/${OPENCTL_EDITION}/g" /usr/lib/os-release; \
     ln -sf /usr/lib/os-release /etc/os-release; \
     chmod 0755 /usr/bin/octl /usr/libexec/openctl-identity; \
-    echo openctlos > /usr/lib/hostname; \
     systemctl enable openctl-identity.service
 
 # A bootc image must still be a valid bootc image after we change it.
