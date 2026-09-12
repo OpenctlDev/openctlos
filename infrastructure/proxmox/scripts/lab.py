@@ -30,6 +30,14 @@ import sys
 import urllib.parse
 import urllib.request
 
+# Remote output is UTF-8 and often contains characters a Windows console cannot encode
+# (systemd uses emoji in its output). Losing a character is acceptable; crashing on it is not.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 NODE_NAME = "proxmox-debian"
 VM_DEFS = pathlib.Path(__file__).resolve().parent.parent / "vms"
