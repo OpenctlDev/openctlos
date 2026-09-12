@@ -1,6 +1,6 @@
 # PROX-001 — Audit the Proxmox development lab
 
-Status:        Not started
+Status:        Complete (2026-09-12)
 Component:     infrastructure.proxmox
 Context:       infrastructure/proxmox/CONTEXT.md
 Owner:         unassigned
@@ -81,8 +81,38 @@ Not applicable. The evidence is the committed documentation.
 
 ## Progress
 
-Not started.
+Complete. The audit ran read-only over the Proxmox API on 2026-09-12. Results are recorded in
+`infrastructure/proxmox/STATUS.md`, `VMS.md` and `NETWORK.md`.
+
+What was found:
+
+- Single node `proxmox-debian`, Proxmox VE 9.2.5, i9-10920X with 24 threads.
+- 94 GB RAM, of which 3.4 GB was free: VM 100 reserves 85000 MB with no ballooning.
+- Storage is ample: 1.6 TB free on `local`, 22.5 TB free on `MediaFileStorage`.
+- One bridge, `vmbr0` on the LAN; `enp6s0` present and unused.
+- One VM exists (id 100, `jellyfinmedia`) and it is not ours.
+
+Nothing on the host was changed. No credential was written to any committed file.
 
 ## Handoff
 
-Nothing to hand off yet.
+The lab cannot host OpenctlOS VMs yet, and the reason is not something we may fix ourselves:
+VM 100 reserves almost all memory, and it belongs to the host's owner. `PROX-003` (build
+host) and everything downstream of it stay blocked until the owner enables ballooning on
+VM 100, reduces its allocation, or adds RAM. Sizing for the machines we will create is in
+`infrastructure/proxmox/STATUS.md`.
+
+Two things the next person should know:
+
+1. The API was reached over the tailnet with the node's self-signed certificate and
+   verification disabled. Do not carry that into `PROX-002`: pin the fingerprint or install
+   a trusted certificate before any script authenticates automatically.
+2. The node is x86_64 only, so ARM64 work needs emulation or separate hardware. That
+   constraint is now reflected in `docs/ARM.md`.
+
+## Do not repeat
+
+- Do not probe the host by its bare hostname from Windows: the name resolves locally and
+  looks unreachable. Use the tailnet address, which is in the git-ignored `.env`.
+- SSH key authentication to the node is not configured; neither `id_ed25519` nor
+  `openctl_relay` is accepted. The API is the working path today.

@@ -8,10 +8,13 @@ Task ids use the prefix `PROX`.
 
 ## Next
 
-- [ ] `PROX-001` Read-only audit of the Proxmox host: CPU, memory, storage pools, networks,
-      Proxmox version, existing VM ids, free id ranges — `/.tasks/PROX-001.md`
+- [x] `PROX-001` Read-only audit of the Proxmox host — done 2026-09-12,
+      `/.tasks/completed/PROX-001.md`; results in `STATUS.md`, `VMS.md`, `NETWORK.md`
 - [ ] `PROX-002` VM lifecycle scripts: create, reset, destroy, from definitions, with a
-      confirmation step for anything destructive
+      confirmation step for anything destructive, and certificate verification fixed
+      (the audit had to disable it)
+- [ ] `PROX-008` Isolated lab bridge `vmbr1` on the unused `enp6s0`, so test VMs cannot
+      reach the LAN or the internet
 - [ ] `PROX-003` Build host `openctlos-build-x86`, sized from the audit, documented in `VMS.md`
 
 ## Later
@@ -23,5 +26,7 @@ Task ids use the prefix `PROX`.
 
 ## Blocked
 
-- [ ] `PROX-003` and later wait on `PROX-001`, because sizing without measurement is how a
-      lab ends up unusable.
+- [ ] `PROX-003` and every VM we would create are blocked on host memory: 3.4 GB was free at
+      audit time because VM 100 reserves 85000 MB without ballooning. VM 100 is not ours to
+      change; the host's owner decides. See `STATUS.md`.
+- [ ] ARM64 lab capacity (`PROX-006`) is blocked on hardware: the node is x86_64 only.

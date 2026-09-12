@@ -1,33 +1,41 @@
 # Lab Networks
 
-Last reviewed: 2026-09-12
+Last reviewed: 2026-09-12 (audit `PROX-001`)
 
-## Current state
+## Measured state
 
-Not audited. `PROX-001` records the bridges, VLANs and address ranges that exist on the host
-before this project adds anything.
+| Interface | Type | Address | Ports | Active | Autostart |
+|---|---|---|---|---|---|
+| `vmbr0` | bridge | `192.168.86.22/24` | `enp0s31f6` | yes | yes |
+| `enp0s31f6` | ethernet | — | — | yes (bridge member) | — |
+| `wlp5s0` | wireless | — | — | yes | — |
+| `enp6s0` | ethernet | — | — | no | — |
+
+There is one bridge. Guests attached to `vmbr0` sit directly on the host's LAN
+(`192.168.86.0/24`) and take addresses from whatever serves DHCP there. Management access to
+the node from developer machines is over the tailnet; the address is in the git-ignored
+`.env`.
+
+## What this means for the lab
+
+- **No isolation today.** A test VM on `vmbr0` can reach the whole LAN and the internet. That
+  is convenient and wrong: a system test must not be able to accidentally depend on the
+  public internet, and a half-built OS image should not be broadcasting on a home network.
+- `enp6s0` is present and unused, which makes a second, isolated bridge cheap to add later.
 
 ## Intended design
 
 ```text
-lab-mgmt      management access to lab VMs (SSH from the build host only)
-lab-build     build hosts and the lab package repository
-lab-test      disposable test VMs; isolated from the rest of the network
+vmbr0     existing LAN bridge; used only for the build host, which needs to fetch sources
+vmbr1     isolated lab bridge, no gateway: disposable test VMs and the lab package repository
 ```
 
-Principles:
+Rules once `vmbr1` exists:
 
-- Test VMs are isolated by default. A test target must not reach anything but the lab
-  package repository and update server, so that a test cannot accidentally depend on the
-  public internet.
-- The lab must be able to run a full update test offline: image built in the lab, published
-  to the lab repository, fetched and verified by a lab test VM.
-- Address ranges and bridge names are recorded here once measured, so that a second operator
-  can extend the lab without guessing.
-
-## Rules
-
-- Do not modify existing bridges used by unrelated workloads.
-- Any new bridge or VLAN this project creates is recorded here with its purpose and the
-  script that creates it.
+- Test VMs attach to `vmbr1` only. They reach the lab package repository and update server,
+  and nothing else.
+- A full update test must be possible entirely inside `vmbr1`: image built, published to the
+  lab repository, fetched and verified by a test VM, with no internet access.
+- Do not modify `vmbr0` or the interfaces it uses: the existing workload depends on them.
+- Any bridge we add is recorded here with its purpose and the script that creates it.
 - No credential, key or token in this file.

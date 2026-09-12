@@ -23,3 +23,5 @@ Versioning: see [docs/RELEASES.md](docs/RELEASES.md).
   (`--bundle`), `build`, `test`, `lint`, `doctor`.
 - `tools/validate_repo.py` documentation and registry validator, wired into CI.
 - Task infrastructure under `.tasks/` with stable task IDs.
+- Proxmox development lab audited read-only (`PROX-001`): capacity, storage, networks and
+  the existing VM inventory recorded in `infrastructure/proxmox/`.

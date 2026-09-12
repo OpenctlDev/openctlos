@@ -36,8 +36,8 @@ links to them rather than duplicating them.
 | Installer | Not started | [installer/STATUS.md](installer/STATUS.md) |
 | Packaging | Policy drafted | [packaging/STATUS.md](packaging/STATUS.md) |
 | Build system | Not started | [build/STATUS.md](build/STATUS.md) |
-| ARM64 | Research | [docs/ARM.md](docs/ARM.md) |
-| Infrastructure (Proxmox) | Not audited | [infrastructure/proxmox/STATUS.md](infrastructure/proxmox/STATUS.md) |
+| ARM64 | Research, no hardware in the lab | [docs/ARM.md](docs/ARM.md) |
+| Infrastructure (Proxmox) | Audited, blocked on host memory | [infrastructure/proxmox/STATUS.md](infrastructure/proxmox/STATUS.md) |
 | CI | Documentation validation only | [.github/workflows/](.github/workflows/) |
 
 ---
@@ -49,9 +49,11 @@ links to them rather than duplicating them.
    the Phase 1 boot experiment.
 2. **ADR-0002 (compositor/desktop architecture) is unaccepted.** Shell work beyond the
    design system is blocked on it.
-3. **No Proxmox audit yet.** `infrastructure/proxmox/STATUS.md` has no measured capacity,
-   so build- and test-VM sizing is guesswork. Credentials exist locally in `.env` and are
-   git-ignored.
+3. **No lab capacity.** The Proxmox node was audited on 2026-09-12: 24 threads and ample
+   storage, but 3.4 GB of free memory, because an unrelated pre-existing VM reserves 85 GB
+   of 94 GB without ballooning. That VM is the host owner's, not ours to change. Until it is
+   resolved, no build host and no test VM can exist, which blocks `BUILD-001` and therefore
+   `CORE-001`. Details and sizing: `infrastructure/proxmox/STATUS.md`.
 4. **No signing infrastructure.** Update and packaging work cannot be validated end to end
    until key custody is decided (`docs/SECURITY.md`).
 
@@ -70,7 +72,7 @@ links to them rather than duplicating them.
 
 1. Accept or reject **ADR-0001** by running the Phase 1 boot experiment
    (`BUILD-001`, then `CORE-001` … `CORE-003` in `core/TASKS.md`).
-2. Run the Proxmox audit (`PROX-001`) and fill in
-   `infrastructure/proxmox/STATUS.md` and `VMS.md`.
+2. Resolve the lab memory constraint with the host's owner (see blocker 3). This is the
+   gate on all Phase 1 work.
 3. Stand up `./dev image` skeleton so that an unmodified base image builds reproducibly
    before any OpenctlOS content is layered onto it.

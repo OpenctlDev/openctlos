@@ -45,6 +45,11 @@ the requirement "at least one Tier 1 target boots" stand as the planning constra
 
 ## 5. Build strategy
 
+**Measured constraint (2026-09-12):** the development lab is a single x86_64 node
+(`infrastructure/proxmox/STATUS.md`). There is no ARM64 hardware, so every ARM64 build today
+would be emulated, and no Tier 1 target can be tested in the lab. Acquiring one ARM64 machine
+is the cheapest way to unblock this, and until then ARM64 stays research.
+
 Preferred: native ARM64 build hosts (a VM on ARM hardware, or an ARM builder in the lab).
 Fallback: emulation on x86_64 for definition-level work, accepted only where build time stays
 tolerable. The choice per stage is recorded in `build/STATUS.md`.

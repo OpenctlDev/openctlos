@@ -24,7 +24,9 @@ project: nothing downstream can be tested without it.
 ## Blocking
 
 - ADR-0001 is `Proposed`; the base image and the build mechanism come from it.
-- No lab capacity measured (`PROX-001`), so build-host sizing is guesswork.
+- No build host: the lab was audited (`PROX-001`) and has 3.4 GB of free memory, so
+  `openctlos-build-x86` (8 vCPU / 16 GB) cannot be created yet. See
+  `infrastructure/proxmox/STATUS.md`.
 
 ## Reproducibility
 
