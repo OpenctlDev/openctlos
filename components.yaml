@@ -1,0 +1,1274 @@
+# OpenctlOS component registry
+#
+# This file is the machine-readable map of the repository. Tooling (`./dev components`,
+# `./dev context`, `./dev doctor`, CI) reads it, and the per-component documents
+# AGENTS.md / CONTEXT.md / README.md / STATUS.md / TASKS.md are generated from it for
+# components marked `docs: generated` (see tools/scaffold_component.py).
+#
+# Fields
+#   path          directory, relative to the repository root
+#   edition       core | user | server | infra   (see ADR-0006)
+#   status        planned | architecture-only | active
+#   stability     experimental | provisional | stable
+#   summary       one line, used in docs/COMPONENTS.md
+#   owns          what this component is responsible for
+#   not_owns      what people wrongly assume it owns, and who owns it instead
+#   provides      interfaces it exposes (contract names or informal surfaces)
+#   consumes      contract names it depends on
+#   dependencies  other component ids it depends on
+#   adrs          relevant ADR ids
+#   languages     implementation languages, once chosen
+#   tasks_prefix  stable task-id prefix for this component
+#   docs          handwritten | generated
+#
+# Rules enforced by ./dev doctor:
+#   - every path exists and carries AGENTS.md, CONTEXT.md, STATUS.md, TASKS.md
+#   - every dependency id exists here
+#   - every consumed/provided contract exists in docs/contracts/
+#   - every referenced ADR exists in docs/adr/
+#   - no component with edition core or server depends on a user component (ADR-0006)
+#   - task prefixes are unique
+
+version: 1
+
+components:
+
+  core:
+    path: core
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Shared OS foundation for both editions.
+    owns:
+      - the definition of what OpenctlOS Core contains
+      - coordination between core subsystems
+    not_owns:
+      - desktop session and shell (desktop)
+      - server roles (server)
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0001, ADR-0006]
+    languages: []
+    tasks_prefix: CORE
+    docs: handwritten
+
+  core.boot:
+    path: core/boot
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Bootloader configuration, boot entries, measured boot and boot branding.
+    owns:
+      - bootloader configuration and generated boot entries
+      - deployment boot entries and fallback ordering
+      - measured boot into the TPM
+      - boot-time branding
+    not_owns:
+      - staging deployments (core.update)
+      - disk encryption policy (core.security)
+      - firmware and device trees (platform)
+    provides:
+      - boot entry management used by core.update and core.recovery
+    consumes: []
+    dependencies: [core.security]
+    adrs: [ADR-0001, ADR-0004]
+    languages: []
+    tasks_prefix: BOOT
+    docs: generated
+
+  core.base:
+    path: core/base
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Init, filesystem layout, system identity, audio stack and the status aggregator.
+    owns:
+      - init configuration and system targets
+      - filesystem layout and the declarative /etc policy
+      - os-release identity, locale, time and hostname
+      - the audio stack integration
+      - the system-status aggregator
+      - edition profiles
+    not_owns:
+      - kernel and drivers (core.hardware)
+      - networking (core.networking)
+      - the desktop session (desktop.compositor)
+    provides: [system-status, audio-status]
+    consumes: [network-status, battery-status, display-service, update-service]
+    dependencies: [core.hardware, core.networking]
+    adrs: [ADR-0001, ADR-0006]
+    languages: []
+    tasks_prefix: BASE
+    docs: generated
+
+  core.hardware:
+    path: core/hardware
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Device detection, firmware, GPU enablement, power profiles and thermal state.
+    owns:
+      - hardware detection and device database
+      - firmware packaging and loading
+      - GPU enablement, including the proprietary-driver layer
+      - power profiles, battery reporting and thermal state
+    not_owns:
+      - display configuration (desktop.compositor via display-service)
+      - architecture-specific firmware and device trees (platform)
+    provides: [battery-status]
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0001]
+    languages: []
+    tasks_prefix: HW
+    docs: generated
+
+  core.networking:
+    path: core/networking
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Connectivity, DNS, VPN plumbing and the network status provider.
+    owns:
+      - network device and connection management
+      - DNS configuration and resolution policy
+      - VPN plumbing
+      - the firewall default policy
+    not_owns:
+      - network UI (apps.settings, desktop.shell.control-center)
+      - credential storage (core.security)
+    provides: [network-status]
+    consumes: []
+    dependencies: [core.security]
+    adrs: [ADR-0001]
+    languages: []
+    tasks_prefix: NET
+    docs: generated
+
+  core.security:
+    path: core/security
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Secure Boot, TPM, disk encryption, MAC policy, sandbox policy and credential storage.
+    owns:
+      - Secure Boot and measured-boot policy
+      - TPM usage and key sealing
+      - disk encryption policy and recovery keys
+      - mandatory access control and seccomp policy
+      - the credential store
+      - the sandbox policy consumed by portals and the Store
+    not_owns:
+      - artifact signing infrastructure (packaging)
+      - update verification logic (core.update, which uses this component's key material)
+    provides:
+      - credential store interface
+      - sandbox policy definition
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0001, ADR-0003, ADR-0004]
+    languages: []
+    tasks_prefix: SEC
+    docs: generated
+
+  core.accounts:
+    path: core/accounts
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Local users, groups, guest sessions, PAM and session lifecycle.
+    owns:
+      - local user and group management
+      - guest sessions and their cleanup
+      - PAM configuration and authentication policy
+      - session lifecycle, locking and inhibitors
+    not_owns:
+      - Openctl Account (services.account)
+      - the lockscreen UI (desktop.shell.lockscreen)
+    provides: [session-api]
+    consumes: []
+    dependencies: [core.security]
+    adrs: [ADR-0006]
+    languages: []
+    tasks_prefix: ACCT
+    docs: generated
+
+  core.update:
+    path: core/update
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Transactional image updates, verification, staging, health checks and rollback.
+    owns:
+      - the update state machine
+      - artifact download, signature and digest verification
+      - deployment staging and boot-entry switching
+      - post-boot health checks and automatic rollback
+      - update channels and automatic-update policy
+    not_owns:
+      - update UI (apps.updater, core.cli)
+      - boot entry implementation (core.boot)
+      - artifact signing (packaging)
+      - the recovery environment (core.recovery)
+    provides: [update-service]
+    consumes: []
+    dependencies: [core.boot, core.security]
+    adrs: [ADR-0001, ADR-0004]
+    languages: []
+    tasks_prefix: UPDATE
+    docs: handwritten
+
+  core.recovery:
+    path: core/recovery
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Recovery environment - repair, rollback, restore, reset, reinstall, diagnostics.
+    owns:
+      - the recovery environment image and its boot path
+      - repair, restore, reset and reinstall actions
+      - the diagnostic bundle
+      - text and graphical recovery front ends
+    not_owns:
+      - normal-path rollback (core.update)
+      - installation of a fresh system (installer, which recovery invokes)
+    provides:
+      - recovery actions exposed to core.cli
+    consumes: [update-service, session-api]
+    dependencies: [core.update, core.boot, core.security]
+    adrs: [ADR-0004]
+    languages: []
+    tasks_prefix: RECOV
+    docs: generated
+
+  core.cli:
+    path: core/cli
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: octl, the unified management CLI for both editions.
+    owns:
+      - the octl command surface and its output formats
+      - human and machine-readable rendering of system state
+      - shell completion and documentation of the CLI
+    not_owns:
+      - any subsystem logic; octl is a client of contracts only
+      - replacing standard Linux utilities
+    provides:
+      - the octl command surface
+    consumes: [update-service, system-status, network-status, display-service, store-api, account-service, cloud-drive, session-api]
+    dependencies: [core.update, core.base, core.networking]
+    adrs: [ADR-0006]
+    languages: []
+    tasks_prefix: OCTL
+    docs: generated
+    notes: |
+      octl is a client, never an implementation. If a subcommand needs logic that is not
+      in a contract, the fix is to extend the owning component and its contract, not to
+      put the logic here. Every subcommand supports `--json` for machine consumption, and
+      prints human-readable output by default. When a subsystem is absent (no Account, no
+      Cloud Drive, no update server reachable), the subcommand says so and exits non-zero
+      rather than pretending. octl must never become a replacement for `ip`, `systemctl`
+      or the container runtime; it coordinates them and reports state.
+    open_questions:
+      - Whether `octl` shells out to standard tools or speaks to their APIs directly per area.
+      - Output stability policy: which fields of `--json` are covered by compatibility guarantees.
+    first_tasks:
+      - Implement `octl system info` reporting edition, version, architecture, image digest and signing identity.
+      - Add the `--json` output contract and a golden-output test for `system info`.
+      - Implement `octl system update` and `octl system rollback` against the update-service contract.
+
+  desktop:
+    path: desktop
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: OpenctlOS User desktop layer - compositor, shell, design system, window management, portals.
+    owns:
+      - the composition of the desktop layer
+      - desktop-wide policy that spans its subsystems
+    not_owns:
+      - system applications (apps)
+      - anything in Core
+    provides: []
+    consumes: []
+    dependencies: [core]
+    adrs: [ADR-0002, ADR-0005, ADR-0006]
+    languages: []
+    tasks_prefix: DESK
+    docs: handwritten
+
+  desktop.compositor:
+    path: desktop/compositor
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: Wayland session - outputs, input routing, rendering, protocols, display configuration.
+    owns:
+      - the compositor choice, configuration and session startup
+      - output enumeration and display configuration
+      - input routing and Wayland protocol surface
+      - maintained compositor patches and their upstreaming plan
+    not_owns:
+      - shell surfaces (desktop.shell)
+      - window placement policy (desktop.window-management)
+      - portal implementations (desktop.portals)
+    provides: [display-service]
+    consumes: []
+    dependencies: [core.hardware]
+    adrs: [ADR-0002]
+    languages: []
+    tasks_prefix: COMP
+    docs: generated
+    notes: |
+      This component is the only place allowed to know which compositor OpenctlOS uses
+      (ADR-0002). Everything the shell needs is expressed through the shell-api and
+      display-service contracts, so that a compositor change is confined here. Upstream
+      changes are carried as maintained patches in `patches/` with a stated upstreaming
+      plan; a fork is not acceptable. Session startup, seat and input configuration, and
+      the Wayland protocol set we enable all belong here.
+    open_questions:
+      - Reference compositor choice is provisional until the ADR-0002 gate runs.
+      - HDR and colour-management scope for 1.0 versus after 1.0.
+      - How much window animation is controllable from desktop.window-management.
+    first_tasks:
+      - Stand up a minimal graphical session on the Core image with no upstream shell present.
+      - Implement the display-service contract and verify hotplug and mixed-scale multi-monitor.
+      - Measure frame timing at each quality level on the low-end reference target.
+
+  desktop.design-system:
+    path: desktop/design-system
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: The single source of visual values - tokens, materials, motion, components, icons.
+    owns:
+      - design tokens exported as JSON and as a QML module
+      - the component library, materials and motion curves
+      - the icon set
+      - the generated theme mapping for non-Openctl toolkits
+    not_owns:
+      - design intent, which is documented in docs/DESIGN.md
+      - per-surface layout decisions (each shell surface)
+    provides:
+      - design tokens and the component library
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: DS
+    docs: generated
+    notes: |
+      This component holds values; `docs/DESIGN.md` holds intent. A token change is an
+      interface change: every shell surface and system application inherits it, so review
+      it as such and record the reason in the commit. Tokens are exported as JSON as well
+      as QML so that the installer, recovery, documentation and the non-Openctl toolkit
+      theme mapping all read the same values. No consumer may hard-code a colour, radius,
+      blur or duration; if a value is missing, add it here rather than locally.
+    open_questions:
+      - Which components the library must cover before the shell can be built on it.
+      - Whether the icon set is drawn in-house or adapted, and under which licence.
+      - How theme mapping for non-Openctl toolkits is generated and tested.
+    first_tasks:
+      - Define the token set - colour, typography, spacing, radius, materials, motion - and export it as JSON.
+      - Build the QML module for the first component group needed by the navbar.
+      - Add contrast tests for both themes over every material.
+
+  desktop.shell:
+    path: desktop/shell
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: The Openctl Shell runtime and the shell API its surfaces share.
+    owns:
+      - the shell runtime and surface lifecycle
+      - the shell API and the surface placement declaration
+      - shell-wide state - theme, quality level, accessibility preferences
+    not_owns:
+      - individual surface implementations (its child components)
+      - compositor internals (desktop.compositor)
+    provides: [shell-api]
+    consumes: [display-service, system-status, session-api]
+    dependencies: [desktop.compositor, desktop.design-system, core.base]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: SHELL
+    docs: handwritten
+
+  desktop.shell.navbar:
+    path: desktop/shell/navbar
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: Top navigation surface - status indicators, active application, system menu trigger.
+    owns:
+      - the navbar surface, its layout and its per-output placement
+      - status indicator presentation
+      - the active application title and the system menu trigger
+    not_owns:
+      - Wi-Fi, audio, battery or update implementations, which it reads through contracts
+      - the control center panel (desktop.shell.control-center)
+      - notification storage (desktop.shell.notifications)
+    provides: []
+    consumes: [shell-api, system-status, display-service]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: NAV
+    docs: handwritten
+
+  desktop.shell.dock:
+    path: desktop/shell/dock
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Application launch and window switching surface.
+    owns:
+      - the dock surface, its placement, autohide and magnification behaviour
+      - pinned application list and running-window indicators
+    not_owns:
+      - window placement and focus policy (desktop.window-management)
+      - application metadata (services.store.client, desktop entries)
+    provides: []
+    consumes: [shell-api, display-service]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: DOCK
+    docs: generated
+
+  desktop.shell.launcher:
+    path: desktop/shell/launcher
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Application launcher and system-wide search surface.
+    owns:
+      - the launcher surface and its search field
+      - the search provider interface and result ranking
+      - application grid and recents presentation
+    not_owns:
+      - file indexing (apps.files and the platform index)
+      - Store search (services.store.client, surfaced as one provider)
+    provides:
+      - the launcher search provider interface
+    consumes: [shell-api]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: LAUNCH
+    docs: generated
+
+  desktop.shell.notifications:
+    path: desktop/shell/notifications
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Notification delivery, history, do-not-disturb and per-application policy.
+    owns:
+      - the notification service implementation and its surfaces
+      - history storage and retention
+      - do-not-disturb and per-application policy
+      - rate limiting
+    not_owns:
+      - the content of notifications, which comes from applications
+      - the lockscreen privacy policy source (core.security defines sensitivity handling)
+    provides: [notification-service]
+    consumes: [shell-api, session-api]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: NOTIF
+    docs: generated
+
+  desktop.shell.control-center:
+    path: desktop/shell/control-center
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Quick settings panel for network, audio, display, power and sync state.
+    owns:
+      - the control center panel and its tiles
+      - quick-action behaviour and tile layout
+    not_owns:
+      - full settings UI (apps.settings)
+      - the subsystems behind each tile, which it reaches through contracts
+    provides: []
+    consumes: [shell-api, system-status, network-status, audio-status, battery-status, cloud-drive]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: CC
+    docs: generated
+
+  desktop.shell.lockscreen:
+    path: desktop/shell/lockscreen
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Lock and unlock surface, including privacy rules for on-screen content.
+    owns:
+      - the lock surface, unlock entry and failure feedback
+      - what is visible while locked, including notification privacy
+    not_owns:
+      - authentication itself (core.accounts through session-api)
+      - the credential store (core.security)
+    provides: []
+    consumes: [shell-api, session-api, notification-service, battery-status]
+    dependencies: [desktop.shell, desktop.design-system]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: LOCK
+    docs: generated
+
+  desktop.shell.workspace:
+    path: desktop/shell/workspace
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Workspace overview and switching surface.
+    owns:
+      - the workspace overview surface and its transitions
+      - workspace switching gestures and shortcuts at the shell layer
+    not_owns:
+      - workspace model and window assignment (desktop.window-management)
+    provides: []
+    consumes: [shell-api, display-service]
+    dependencies: [desktop.shell, desktop.design-system, desktop.window-management]
+    adrs: [ADR-0002, ADR-0005]
+    languages: []
+    tasks_prefix: WS
+    docs: generated
+
+  desktop.window-management:
+    path: desktop/window-management
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Window placement, tiling, workspace model and window animation policy.
+    owns:
+      - placement and focus policy
+      - tiling and snapping behaviour
+      - the workspace model
+      - window animation policy within what the compositor allows
+    not_owns:
+      - rendering (desktop.compositor)
+      - the workspace overview surface (desktop.shell.workspace)
+    provides:
+      - the workspace model consumed by shell surfaces
+    consumes: [display-service, shell-api]
+    dependencies: [desktop.compositor]
+    adrs: [ADR-0002]
+    languages: []
+    tasks_prefix: WM
+    docs: generated
+
+  desktop.portals:
+    path: desktop/portals
+    edition: user
+    status: planned
+    stability: experimental
+    summary: XDG portal implementations - the only sanctioned path out of the application sandbox.
+    owns:
+      - portal backends for file chooser, screenshot, screencast, print, settings, notifications
+      - the user-facing permission dialogs and their wording
+    not_owns:
+      - sandbox policy definition (core.security)
+      - the services behind each portal
+    provides:
+      - portal backends for sandboxed applications
+    consumes: [shell-api, notification-service, display-service, session-api]
+    dependencies: [desktop.shell, desktop.design-system, core.security]
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: PORTAL
+    docs: generated
+
+  apps:
+    path: apps
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: System applications that ship inside the image.
+    owns:
+      - which applications are system applications and why
+      - shared application conventions and packaging of system apps
+    not_owns:
+      - third-party applications (services.store)
+      - shell surfaces (desktop.shell)
+    provides: []
+    consumes: []
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0003, ADR-0005]
+    languages: []
+    tasks_prefix: APPS
+    docs: generated
+    notes: |
+      Applications in this directory ship inside the image because they must work before
+      any repository is reachable (ADR-0003). That privilege comes with rules: a system
+      application consumes contracts only, never another application's internals; it uses
+      the design system for every visual value; it must start and render something useful
+      when the service behind it is unavailable; and it must be keyboard-navigable and
+      screen-reader usable. Adding a new system application requires justification, since
+      anything that can ship from the Store should.
+    open_questions:
+      - Which applications are required for the Developer Preview and which can wait.
+      - Whether Files owns the Cloud Drive surface or Cloud Drive provides a shared component.
+    first_tasks:
+      - Write the shared conventions for system applications - structure, packaging, testing.
+      - Decide the Developer Preview application set and record it in ROADMAP.md.
+
+  apps.settings:
+    path: apps/settings
+    edition: user
+    status: architecture-only
+    stability: experimental
+    summary: System settings application.
+    owns:
+      - settings navigation, search and presentation
+      - settings pages for network, display, audio, power, accounts, privacy, updates, appearance
+    not_owns:
+      - the subsystems it configures, all of which it reaches through contracts
+      - quick settings (desktop.shell.control-center)
+    provides: []
+    consumes: [network-status, audio-status, battery-status, display-service, update-service, account-service, cloud-drive, session-api]
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: SET
+    docs: generated
+    notes: |
+      Settings is a front end over contracts. It contains no subsystem logic: no network
+      management code, no update state machine, no account protocol. If a page needs
+      something a contract does not expose, extend that contract with its owner rather
+      than reaching around it. Pages must degrade honestly - a page whose service is
+      unavailable says so and disables its controls instead of showing stale values.
+      Search must cover every setting, including ones nested inside pages.
+    open_questions:
+      - Page structure and naming, which determines search behaviour and deep links.
+      - Whether per-application permission management lives here or in the Store UI.
+    first_tasks:
+      - Define the page structure, navigation model and the settings search index.
+      - Implement the display page against the display-service contract as the first vertical slice.
+
+  apps.files:
+    path: apps/files
+    edition: user
+    status: planned
+    stability: experimental
+    summary: File manager, including the Cloud Drive surface when it is present.
+    owns:
+      - browsing, file operations, search presentation and transfer progress
+      - the cloud surface - placeholders, sync badges, conflict presentation
+    not_owns:
+      - sync logic (services.cloud-drive.sync-engine)
+      - the file chooser used by sandboxed apps (desktop.portals)
+    provides: []
+    consumes: [cloud-drive, notification-service]
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: FILES
+    docs: generated
+
+  apps.store:
+    path: apps/store
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Store user interface.
+    owns:
+      - browsing, search, application pages and install progress presentation
+      - permission presentation before installation
+    not_owns:
+      - download, verification and installation (services.store.client)
+      - the repository and its policy (services.store.repository)
+    provides: []
+    consumes: [store-api, account-service, notification-service]
+    dependencies: [desktop.design-system, services.store.client]
+    adrs: [ADR-0003, ADR-0005]
+    languages: []
+    tasks_prefix: STORE-UI
+    docs: generated
+
+  apps.terminal:
+    path: apps/terminal
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Terminal emulator.
+    owns:
+      - terminal emulation, tabs, splits, profiles and colour schemes
+    not_owns:
+      - the shell the user runs
+      - octl behaviour (core.cli)
+    provides: []
+    consumes: []
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: TERM
+    docs: generated
+
+  apps.updater:
+    path: apps/updater
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Update user interface.
+    owns:
+      - update presentation - what is available, progress, reboot prompts, failure explanation
+    not_owns:
+      - the update mechanism (core.update); this application holds no update logic
+    provides: []
+    consumes: [update-service, notification-service]
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0004, ADR-0005]
+    languages: []
+    tasks_prefix: UPD-UI
+    docs: generated
+
+  apps.system-monitor:
+    path: apps/system-monitor
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Process, resource and sensor monitor.
+    owns:
+      - process list, resource graphs, sensor readings and their presentation
+    not_owns:
+      - power profiles (core.hardware)
+      - network configuration (core.networking)
+    provides: []
+    consumes: [system-status]
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: MON
+    docs: generated
+
+  apps.disk-utility:
+    path: apps/disk-utility
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Disk and volume management application.
+    owns:
+      - disk and partition presentation, formatting, mounting, encryption unlock and SMART data
+    not_owns:
+      - installation partitioning (installer)
+      - encryption policy (core.security)
+    provides: []
+    consumes: []
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: DISK
+    docs: generated
+
+  apps.account:
+    path: apps/account
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Openctl Account application - sign-in, devices, sync state.
+    owns:
+      - sign-in and sign-out flows, device list, sync state presentation
+    not_owns:
+      - the account service (services.account)
+      - local user management (core.accounts, surfaced by apps.settings)
+    provides: []
+    consumes: [account-service, cloud-drive]
+    dependencies: [desktop.design-system]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: ACC-UI
+    docs: generated
+
+  apps.screenshot:
+    path: apps/screenshot
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Screenshot and screen recording tool.
+    owns:
+      - capture UI, region selection, annotation and save or share actions
+    not_owns:
+      - the capture mechanism, which goes through desktop.portals
+    provides: []
+    consumes: [notification-service]
+    dependencies: [desktop.design-system, desktop.portals]
+    adrs: [ADR-0005]
+    languages: []
+    tasks_prefix: SHOT
+    docs: generated
+
+  services:
+    path: services
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Optional online services - account, cloud drive, store, telemetry.
+    owns:
+      - service composition, the client/backend/contract split, shared service conventions
+    not_owns:
+      - the OS itself; every service here must be absent-tolerant
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: SVC
+    docs: generated
+    notes: |
+      Every service here is optional at runtime, and that is a hard product requirement
+      (docs/PRODUCT.md). A machine with no network, no Openctl Account and telemetry
+      refused must behave correctly, and each consumer is tested in that state. Services
+      are split into contract, backend and client so that a backend agent never needs the
+      UI and a client agent never needs the server implementation. Backends are the only
+      components in this repository that run off-device; they never assume a trusted
+      client, and they never receive local account passwords or disk-encryption keys.
+    open_questions:
+      - Where service backends are deployed, and whether their infrastructure lives in this repository.
+      - Whether telemetry ships at all for 1.0.
+    first_tasks:
+      - Write the shared service conventions - contract-first development, error shape, versioning.
+      - Decide the deployment story for backends and record it as an ADR.
+
+  services.account:
+    path: services/account
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Openctl Account - identity, sign-in, devices, entitlements, encrypted settings sync.
+    owns:
+      - the account backend and its web frontend
+      - the account contract, token lifetime and revocation policy
+      - encrypted settings-sync storage
+    not_owns:
+      - local accounts (core.accounts)
+      - the account application UI (apps.account)
+      - cloud file storage (services.cloud-drive)
+    provides: [account-service]
+    consumes: []
+    dependencies: [core.security]
+    adrs: []
+    languages: []
+    tasks_prefix: ACCOUNT
+    docs: generated
+
+  services.cloud-drive:
+    path: services/cloud-drive
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Openctl Cloud Drive - client, backend and sync engine.
+    owns:
+      - the cloud storage backend and its protocol
+      - the on-device client and its integration points
+    not_owns:
+      - the file manager UI (apps.files)
+      - account authentication (services.account)
+    provides: [cloud-drive]
+    consumes: [account-service]
+    dependencies: [services.account]
+    adrs: []
+    languages: []
+    tasks_prefix: DRIVE
+    docs: generated
+
+  services.cloud-drive.sync-engine:
+    path: services/cloud-drive/sync-engine
+    edition: core
+    status: planned
+    stability: experimental
+    summary: On-device sync engine - placeholders, conflict handling, selective sync.
+    owns:
+      - the sync state machine, conflict detection and resolution
+      - placeholder and pinning behaviour
+      - bandwidth and metered-connection policy
+    not_owns:
+      - UI presentation of sync state (apps.files, control center)
+      - server-side storage (services.cloud-drive backend)
+    provides: [cloud-drive]
+    consumes: [account-service, network-status]
+    dependencies: [services.cloud-drive]
+    adrs: []
+    languages: []
+    tasks_prefix: SYNC
+    docs: generated
+
+  services.store:
+    path: services/store
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Openctl Store - the split between UI, client, API, backend and repository.
+    owns:
+      - the store contract and the boundaries between its parts
+    not_owns:
+      - the Store UI (apps.store)
+      - packaging policy (packaging, ADR-0003)
+    provides: [store-api]
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: STORE
+    docs: generated
+
+  services.store.backend:
+    path: services/store/backend
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Store API service - catalogue, search, metadata, entitlements, index signing hand-off.
+    owns:
+      - the store API implementation and its data model
+      - catalogue ingestion, search and metadata serving
+      - entitlement checks and install tokens
+    not_owns:
+      - the on-device client (services.store.client)
+      - the Store UI (apps.store)
+      - artifact hosting and index signing (services.store.repository, packaging.signing)
+    provides: [store-api]
+    consumes: [account-service]
+    dependencies: [services.store]
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: STORE-BE
+    docs: handwritten
+
+  services.store.client:
+    path: services/store/client
+    edition: core
+    status: planned
+    stability: experimental
+    summary: On-device store client - verification, installation, updates of applications.
+    owns:
+      - index and artifact verification on the device
+      - installation, update and removal of application bundles
+      - the local application catalogue cache
+    not_owns:
+      - UI (apps.store)
+      - the system update path (core.update)
+    provides:
+      - the on-device application management interface used by apps.store and octl
+    consumes: [store-api, notification-service]
+    dependencies: [services.store, core.security]
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: STORE-CL
+    docs: generated
+
+  services.store.repository:
+    path: services/store/repository
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Application repository - layout, index generation, artifact hosting, mirrors.
+    owns:
+      - repository layout and index format
+      - index generation and publication
+      - mirror policy and cache behaviour
+    not_owns:
+      - signing keys and custody (packaging.signing, docs/SECURITY.md)
+      - the API service (services.store.backend)
+    provides: []
+    consumes: []
+    dependencies: [services.store]
+    adrs: [ADR-0003]
+    languages: []
+    tasks_prefix: STORE-REPO
+    docs: generated
+
+  services.telemetry:
+    path: services/telemetry
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Opt-in diagnostics. Off by default, inspectable, never required.
+    owns:
+      - the telemetry schema, consent flow, local inspection and deletion
+    not_owns:
+      - any behaviour that depends on telemetry being enabled
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: []
+    languages: []
+    tasks_prefix: TELEM
+    docs: generated
+
+  server:
+    path: server
+    edition: server
+    status: architecture-only
+    stability: experimental
+    summary: OpenctlOS Server edition - image, roles, services and management.
+    owns:
+      - the server image composition and its footprint budget
+      - server roles - container host, storage, edge, build
+      - SSH, firewall defaults and headless management ergonomics
+    not_owns:
+      - Core subsystems it shares with the User edition
+      - anything in desktop or apps; a dependency there is a build failure
+    provides: []
+    consumes: [update-service, network-status, session-api]
+    dependencies: [core]
+    adrs: [ADR-0006]
+    languages: []
+    tasks_prefix: SRV
+    docs: generated
+    notes: |
+      The Server edition shares Core and adds server content only (ADR-0006). A
+      dependency on any desktop or apps component is a build failure, not a code-review
+      comment: CI builds the Server image with desktop content absent. Everything must be
+      drivable over SSH and scriptable non-interactively, because the reference user is
+      headless. Footprint is a feature - idle memory under 400 MB with SSH and the update
+      service running - so a new default service must justify its cost in STATUS.md.
+      Roles are declarative, idempotent, reversible and visible in `octl system info`.
+    open_questions:
+      - Which OCI runtime, and whether it belongs to Core or to Server content.
+      - Whether cluster-level management is in scope for 1.0.
+      - Remote recovery for headless machines beyond serial access.
+    first_tasks:
+      - Build the Server image from Core with SSH, firewall defaults and no desktop content.
+      - Add the CI check that fails the build if a desktop component is pulled in.
+      - Measure idle memory and boot-to-SSH time, and record them in STATUS.md.
+
+  installer.ui:
+    path: installer/ui
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Graphical front end for the installer, used by the User edition.
+    owns:
+      - the graphical installation flow and its screens
+      - presentation of disk, encryption and account steps
+    not_owns:
+      - installation logic, disk layout and configuration (installer)
+      - the text front end, which is edition-neutral and lives in installer
+    provides: []
+    consumes: [display-service]
+    dependencies: [installer, desktop.design-system]
+    adrs: [ADR-0005, ADR-0006]
+    languages: []
+    tasks_prefix: INSTALL-UI
+    docs: generated
+    notes: |
+      This component exists because the installer itself must stay edition-neutral: the
+      Server edition installs from a text front end and must never pull in the design
+      system (ADR-0006). Keep every installation decision in `installer`; this component
+      only presents it. If a screen needs logic that the text front end cannot express,
+      the logic is in the wrong place.
+    first_tasks:
+      - Build the graphical flow over the installer's step model, using design-system components.
+      - Verify that removing this component still leaves a working text installation path.
+
+  core.recovery.ui:
+    path: core/recovery/ui
+    edition: user
+    status: planned
+    stability: experimental
+    summary: Graphical front end for the recovery environment, used by the User edition.
+    owns:
+      - the graphical presentation of recovery actions and their consequences
+    not_owns:
+      - recovery actions themselves (core.recovery)
+      - the text front end, which ships in both editions
+    provides: []
+    consumes: [display-service]
+    dependencies: [core.recovery, desktop.design-system]
+    adrs: [ADR-0004, ADR-0005, ADR-0006]
+    languages: []
+    tasks_prefix: RECOV-UI
+    docs: generated
+    notes: |
+      Recovery must work on a headless server over a serial console, so the actions live in
+      `core.recovery` and stay edition-neutral. This component adds a graphical face for the
+      User edition and is excluded from Server images. Every action it offers must state,
+      before it runs, exactly what it keeps and what it removes.
+    first_tasks:
+      - Present the recovery action list with its data-impact statements, over core.recovery.
+      - Confirm the text front end alone is sufficient on a Server image.
+
+  installer:
+    path: installer
+    edition: core
+    status: planned
+    stability: experimental
+    summary: OS installer - guided, unattended and OEM installation for both editions.
+    owns:
+      - the installation flow, disk layout, encryption setup and first-boot configuration
+      - unattended installation from a signed configuration file
+      - graphical and text front ends over one implementation
+    not_owns:
+      - the recovery environment (core.recovery), which invokes the installer for reinstall
+      - image production (build)
+    provides: []
+    consumes: [network-status, account-service]
+    dependencies: [core.security, core.accounts]
+    adrs: [ADR-0001, ADR-0005]
+    languages: []
+    tasks_prefix: INSTALL
+    docs: generated
+    notes: |
+      One implementation, two front ends: graphical for the User edition, text for Server
+      and for serial consoles. The installer is also invoked by the recovery environment
+      for reinstall, so it must be callable non-interactively with a configuration file.
+      The account step offers sign-in, account creation and local account as three equal
+      choices; demoting the local path is a defect, not a design preference. Encryption is
+      offered with a recovery passphrase shown exactly once, and the installer must never
+      write a key to disk in the clear. Every destructive step states what it will erase
+      before it runs.
+    open_questions:
+      - Dual-boot scope for 1.0, and how much partition editing the guided path exposes.
+      - Whether OEM installation mode is needed before 1.0.
+      - How unattended configuration files are signed and verified.
+    first_tasks:
+      - Define the installation flow, its steps and the configuration-file schema.
+      - Implement automatic-disk installation with LUKS2 encryption into the test lab.
+      - Add an unattended installation path and a system test that exercises it.
+
+  packaging:
+    path: packaging
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: System content definitions, application manifests, repository layout and signing policy.
+    owns:
+      - system package definitions and image content lists
+      - application bundle manifests for applications we publish
+      - signing policy and tooling
+    not_owns:
+      - signing keys, which never live in this repository
+      - image assembly (build)
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0001, ADR-0003]
+    languages: []
+    tasks_prefix: PKG
+    docs: generated
+
+  platform:
+    path: platform
+    edition: core
+    status: planned
+    stability: experimental
+    summary: Architecture-specific support for x86_64 and arm64.
+    owns:
+      - bootloader and firmware specifics per architecture
+      - device trees and per-target enablement for arm64
+      - architecture-specific build flags and quirks
+    not_owns:
+      - image assembly (build)
+      - hardware detection logic (core.hardware)
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: [ADR-0001]
+    languages: []
+    tasks_prefix: PLAT
+    docs: generated
+
+  build:
+    path: build
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Image, rootfs and ISO build system, plus toolchains.
+    owns:
+      - image definitions per edition and architecture
+      - the build entry points invoked by ./dev
+      - reproducibility, build records and toolchain pinning
+    not_owns:
+      - what goes into an image conceptually (packaging, core, desktop, server)
+      - the machines that run builds (infrastructure)
+    provides: []
+    consumes: []
+    dependencies: [packaging, platform]
+    adrs: [ADR-0001, ADR-0004]
+    languages: []
+    tasks_prefix: BUILD
+    docs: handwritten
+
+  infrastructure:
+    path: infrastructure
+    edition: infra
+    status: architecture-only
+    stability: experimental
+    summary: Development and delivery infrastructure - lab, CI, package repository, update server.
+    owns:
+      - the development lab definition, CI configuration and delivery hosts
+    not_owns:
+      - product code
+      - credentials, which are never stored here
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: []
+    languages: []
+    tasks_prefix: INFRA
+    docs: generated
+
+  infrastructure.proxmox:
+    path: infrastructure/proxmox
+    edition: infra
+    status: architecture-only
+    stability: experimental
+    summary: The Proxmox development lab - hosts, VMs, networks and their reproducible definitions.
+    owns:
+      - the inventory of lab VMs and networks, and how to recreate them
+      - snapshot and template policy for disposable test VMs
+    not_owns:
+      - unrelated workloads already running on the Proxmox host
+      - credentials, which stay in a git-ignored .env
+    provides: []
+    consumes: []
+    dependencies: [infrastructure]
+    adrs: []
+    languages: []
+    tasks_prefix: PROX
+    docs: handwritten
+
+  tests:
+    path: tests
+    edition: core
+    status: architecture-only
+    stability: experimental
+    summary: Cross-component integration, system, boot, desktop and hardware suites.
+    owns:
+      - cross-component test suites and the contract test harness
+      - the definition of release gates in executable form
+    not_owns:
+      - component unit tests, which live with their components
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: []
+    languages: []
+    tasks_prefix: TEST
+    docs: generated
+
+  tools:
+    path: tools
+    edition: core
+    status: active
+    stability: provisional
+    summary: Repository tooling - registry validation, context bundles, doc scaffolding.
+    owns:
+      - ./dev subcommand implementations that are not build logic
+      - the repository validator and the component scaffolder
+    not_owns:
+      - build logic (build)
+      - CI configuration (infrastructure, .github)
+    provides: []
+    consumes: []
+    dependencies: []
+    adrs: []
+    languages: [python]
+    tasks_prefix: TOOLS
+    docs: generated

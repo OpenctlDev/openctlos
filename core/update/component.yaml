@@ -1,0 +1,29 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.update
+path: core/update
+edition: core
+status: architecture-only
+stability: experimental
+summary: Transactional image updates, verification, staging, health checks and rollback.
+owns:
+- the update state machine
+- artifact download, signature and digest verification
+- deployment staging and boot-entry switching
+- post-boot health checks and automatic rollback
+- update channels and automatic-update policy
+not_owns:
+- update UI (apps.updater, core.cli)
+- boot entry implementation (core.boot)
+- artifact signing (packaging)
+- the recovery environment (core.recovery)
+provides:
+- update-service
+consumes: []
+dependencies:
+- core.boot
+- core.security
+adrs:
+- ADR-0001
+- ADR-0004
+languages: []
+tasks_prefix: UPDATE

@@ -1,0 +1,22 @@
+# Local secrets. Never commit. Variable names are documented in .env.example.
+.env
+.env.*
+!.env.example
+
+# Build and tooling output
+.build/
+build/out/
+*.img
+*.iso
+*.qcow2
+*.raw
+
+# Python tooling
+__pycache__/
+*.pyc
+.venv/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp

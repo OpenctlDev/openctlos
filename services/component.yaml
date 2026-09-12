@@ -1,0 +1,39 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services
+path: services
+edition: core
+status: architecture-only
+stability: experimental
+summary: Optional online services - account, cloud drive, store, telemetry.
+owns:
+- service composition, the client/backend/contract split, shared service conventions
+not_owns:
+- the OS itself; every service here must be absent-tolerant
+provides: []
+consumes: []
+dependencies: []
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: SVC
+notes: 'Every service here is optional at runtime, and that is a hard product requirement
+
+  (docs/PRODUCT.md). A machine with no network, no Openctl Account and telemetry
+
+  refused must behave correctly, and each consumer is tested in that state. Services
+
+  are split into contract, backend and client so that a backend agent never needs the
+
+  UI and a client agent never needs the server implementation. Backends are the only
+
+  components in this repository that run off-device; they never assume a trusted
+
+  client, and they never receive local account passwords or disk-encryption keys.
+
+  '
+open_questions:
+- Where service backends are deployed, and whether their infrastructure lives in this repository.
+- Whether telemetry ships at all for 1.0.
+first_tasks:
+- Write the shared service conventions - contract-first development, error shape, versioning.
+- Decide the deployment story for backends and record it as an ADR.

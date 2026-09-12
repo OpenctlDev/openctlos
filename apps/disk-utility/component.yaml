@@ -1,0 +1,20 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.disk-utility
+path: apps/disk-utility
+edition: user
+status: planned
+stability: experimental
+summary: Disk and volume management application.
+owns:
+- disk and partition presentation, formatting, mounting, encryption unlock and SMART data
+not_owns:
+- installation partitioning (installer)
+- encryption policy (core.security)
+provides: []
+consumes: []
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: DISK

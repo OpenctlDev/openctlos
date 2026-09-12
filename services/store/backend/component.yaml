@@ -1,0 +1,25 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.store.backend
+path: services/store/backend
+edition: core
+status: architecture-only
+stability: experimental
+summary: Store API service - catalogue, search, metadata, entitlements, index signing hand-off.
+owns:
+- the store API implementation and its data model
+- catalogue ingestion, search and metadata serving
+- entitlement checks and install tokens
+not_owns:
+- the on-device client (services.store.client)
+- the Store UI (apps.store)
+- artifact hosting and index signing (services.store.repository, packaging.signing)
+provides:
+- store-api
+consumes:
+- account-service
+dependencies:
+- services.store
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: STORE-BE

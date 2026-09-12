@@ -1,0 +1,51 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: installer
+path: installer
+edition: core
+status: planned
+stability: experimental
+summary: OS installer - guided, unattended and OEM installation for both editions.
+owns:
+- the installation flow, disk layout, encryption setup and first-boot configuration
+- unattended installation from a signed configuration file
+- graphical and text front ends over one implementation
+not_owns:
+- the recovery environment (core.recovery), which invokes the installer for reinstall
+- image production (build)
+provides: []
+consumes:
+- network-status
+- account-service
+dependencies:
+- core.security
+- core.accounts
+adrs:
+- ADR-0001
+- ADR-0005
+languages: []
+tasks_prefix: INSTALL
+notes: 'One implementation, two front ends: graphical for the User edition, text for Server
+
+  and for serial consoles. The installer is also invoked by the recovery environment
+
+  for reinstall, so it must be callable non-interactively with a configuration file.
+
+  The account step offers sign-in, account creation and local account as three equal
+
+  choices; demoting the local path is a defect, not a design preference. Encryption is
+
+  offered with a recovery passphrase shown exactly once, and the installer must never
+
+  write a key to disk in the clear. Every destructive step states what it will erase
+
+  before it runs.
+
+  '
+open_questions:
+- Dual-boot scope for 1.0, and how much partition editing the guided path exposes.
+- Whether OEM installation mode is needed before 1.0.
+- How unattended configuration files are signed and verified.
+first_tasks:
+- Define the installation flow, its steps and the configuration-file schema.
+- Implement automatic-disk installation with LUKS2 encryption into the test lab.
+- Add an unattended installation path and a system test that exercises it.

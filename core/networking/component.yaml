@@ -1,0 +1,24 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.networking
+path: core/networking
+edition: core
+status: planned
+stability: experimental
+summary: Connectivity, DNS, VPN plumbing and the network status provider.
+owns:
+- network device and connection management
+- DNS configuration and resolution policy
+- VPN plumbing
+- the firewall default policy
+not_owns:
+- network UI (apps.settings, desktop.shell.control-center)
+- credential storage (core.security)
+provides:
+- network-status
+consumes: []
+dependencies:
+- core.security
+adrs:
+- ADR-0001
+languages: []
+tasks_prefix: NET

@@ -1,0 +1,23 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.account
+path: services/account
+edition: core
+status: architecture-only
+stability: experimental
+summary: Openctl Account - identity, sign-in, devices, entitlements, encrypted settings sync.
+owns:
+- the account backend and its web frontend
+- the account contract, token lifetime and revocation policy
+- encrypted settings-sync storage
+not_owns:
+- local accounts (core.accounts)
+- the account application UI (apps.account)
+- cloud file storage (services.cloud-drive)
+provides:
+- account-service
+consumes: []
+dependencies:
+- core.security
+adrs: []
+languages: []
+tasks_prefix: ACCOUNT

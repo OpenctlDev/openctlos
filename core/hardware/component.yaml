@@ -1,0 +1,23 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.hardware
+path: core/hardware
+edition: core
+status: planned
+stability: experimental
+summary: Device detection, firmware, GPU enablement, power profiles and thermal state.
+owns:
+- hardware detection and device database
+- firmware packaging and loading
+- GPU enablement, including the proprietary-driver layer
+- power profiles, battery reporting and thermal state
+not_owns:
+- display configuration (desktop.compositor via display-service)
+- architecture-specific firmware and device trees (platform)
+provides:
+- battery-status
+consumes: []
+dependencies: []
+adrs:
+- ADR-0001
+languages: []
+tasks_prefix: HW

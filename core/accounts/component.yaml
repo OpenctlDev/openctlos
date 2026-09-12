@@ -1,0 +1,24 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.accounts
+path: core/accounts
+edition: core
+status: planned
+stability: experimental
+summary: Local users, groups, guest sessions, PAM and session lifecycle.
+owns:
+- local user and group management
+- guest sessions and their cleanup
+- PAM configuration and authentication policy
+- session lifecycle, locking and inhibitors
+not_owns:
+- Openctl Account (services.account)
+- the lockscreen UI (desktop.shell.lockscreen)
+provides:
+- session-api
+consumes: []
+dependencies:
+- core.security
+adrs:
+- ADR-0006
+languages: []
+tasks_prefix: ACCT

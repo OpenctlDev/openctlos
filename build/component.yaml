@@ -1,0 +1,24 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: build
+path: build
+edition: core
+status: architecture-only
+stability: experimental
+summary: Image, rootfs and ISO build system, plus toolchains.
+owns:
+- image definitions per edition and architecture
+- the build entry points invoked by ./dev
+- reproducibility, build records and toolchain pinning
+not_owns:
+- what goes into an image conceptually (packaging, core, desktop, server)
+- the machines that run builds (infrastructure)
+provides: []
+consumes: []
+dependencies:
+- packaging
+- platform
+adrs:
+- ADR-0001
+- ADR-0004
+languages: []
+tasks_prefix: BUILD

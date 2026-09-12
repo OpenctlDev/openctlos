@@ -1,0 +1,21 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.system-monitor
+path: apps/system-monitor
+edition: user
+status: planned
+stability: experimental
+summary: Process, resource and sensor monitor.
+owns:
+- process list, resource graphs, sensor readings and their presentation
+not_owns:
+- power profiles (core.hardware)
+- network configuration (core.networking)
+provides: []
+consumes:
+- system-status
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: MON

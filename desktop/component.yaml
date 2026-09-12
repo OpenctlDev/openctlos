@@ -1,0 +1,23 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop
+path: desktop
+edition: user
+status: architecture-only
+stability: experimental
+summary: OpenctlOS User desktop layer - compositor, shell, design system, window management, portals.
+owns:
+- the composition of the desktop layer
+- desktop-wide policy that spans its subsystems
+not_owns:
+- system applications (apps)
+- anything in Core
+provides: []
+consumes: []
+dependencies:
+- core
+adrs:
+- ADR-0002
+- ADR-0005
+- ADR-0006
+languages: []
+tasks_prefix: DESK

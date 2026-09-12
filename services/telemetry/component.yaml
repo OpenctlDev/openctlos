@@ -1,0 +1,17 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.telemetry
+path: services/telemetry
+edition: core
+status: planned
+stability: experimental
+summary: Opt-in diagnostics. Off by default, inspectable, never required.
+owns:
+- the telemetry schema, consent flow, local inspection and deletion
+not_owns:
+- any behaviour that depends on telemetry being enabled
+provides: []
+consumes: []
+dependencies: []
+adrs: []
+languages: []
+tasks_prefix: TELEM

@@ -1,0 +1,48 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.settings
+path: apps/settings
+edition: user
+status: architecture-only
+stability: experimental
+summary: System settings application.
+owns:
+- settings navigation, search and presentation
+- settings pages for network, display, audio, power, accounts, privacy, updates, appearance
+not_owns:
+- the subsystems it configures, all of which it reaches through contracts
+- quick settings (desktop.shell.control-center)
+provides: []
+consumes:
+- network-status
+- audio-status
+- battery-status
+- display-service
+- update-service
+- account-service
+- cloud-drive
+- session-api
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: SET
+notes: 'Settings is a front end over contracts. It contains no subsystem logic: no network
+
+  management code, no update state machine, no account protocol. If a page needs
+
+  something a contract does not expose, extend that contract with its owner rather
+
+  than reaching around it. Pages must degrade honestly - a page whose service is
+
+  unavailable says so and disables its controls instead of showing stale values.
+
+  Search must cover every setting, including ones nested inside pages.
+
+  '
+open_questions:
+- Page structure and naming, which determines search behaviour and deep links.
+- Whether per-application permission management lives here or in the Store UI.
+first_tasks:
+- Define the page structure, navigation model and the settings search index.
+- Implement the display page against the display-service contract as the first vertical slice.

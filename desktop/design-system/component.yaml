@@ -1,0 +1,44 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.design-system
+path: desktop/design-system
+edition: user
+status: architecture-only
+stability: experimental
+summary: The single source of visual values - tokens, materials, motion, components, icons.
+owns:
+- design tokens exported as JSON and as a QML module
+- the component library, materials and motion curves
+- the icon set
+- the generated theme mapping for non-Openctl toolkits
+not_owns:
+- design intent, which is documented in docs/DESIGN.md
+- per-surface layout decisions (each shell surface)
+provides:
+- design tokens and the component library
+consumes: []
+dependencies: []
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: DS
+notes: 'This component holds values; `docs/DESIGN.md` holds intent. A token change is an
+
+  interface change: every shell surface and system application inherits it, so review
+
+  it as such and record the reason in the commit. Tokens are exported as JSON as well
+
+  as QML so that the installer, recovery, documentation and the non-Openctl toolkit
+
+  theme mapping all read the same values. No consumer may hard-code a colour, radius,
+
+  blur or duration; if a value is missing, add it here rather than locally.
+
+  '
+open_questions:
+- Which components the library must cover before the shell can be built on it.
+- Whether the icon set is drawn in-house or adapted, and under which licence.
+- How theme mapping for non-Openctl toolkits is generated and tested.
+first_tasks:
+- Define the token set - colour, typography, spacing, radius, materials, motion - and export it as JSON.
+- Build the QML module for the first component group needed by the navbar.
+- Add contrast tests for both themes over every material.

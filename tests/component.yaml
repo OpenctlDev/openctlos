@@ -1,0 +1,18 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: tests
+path: tests
+edition: core
+status: architecture-only
+stability: experimental
+summary: Cross-component integration, system, boot, desktop and hardware suites.
+owns:
+- cross-component test suites and the contract test harness
+- the definition of release gates in executable form
+not_owns:
+- component unit tests, which live with their components
+provides: []
+consumes: []
+dependencies: []
+adrs: []
+languages: []
+tasks_prefix: TEST

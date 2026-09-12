@@ -1,0 +1,18 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: infrastructure
+path: infrastructure
+edition: infra
+status: architecture-only
+stability: experimental
+summary: Development and delivery infrastructure - lab, CI, package repository, update server.
+owns:
+- the development lab definition, CI configuration and delivery hosts
+not_owns:
+- product code
+- credentials, which are never stored here
+provides: []
+consumes: []
+dependencies: []
+adrs: []
+languages: []
+tasks_prefix: INFRA

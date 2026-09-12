@@ -1,0 +1,29 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.control-center
+path: desktop/shell/control-center
+edition: user
+status: planned
+stability: experimental
+summary: Quick settings panel for network, audio, display, power and sync state.
+owns:
+- the control center panel and its tiles
+- quick-action behaviour and tile layout
+not_owns:
+- full settings UI (apps.settings)
+- the subsystems behind each tile, which it reaches through contracts
+provides: []
+consumes:
+- shell-api
+- system-status
+- network-status
+- audio-status
+- battery-status
+- cloud-drive
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: CC

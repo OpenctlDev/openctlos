@@ -1,0 +1,21 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: platform
+path: platform
+edition: core
+status: planned
+stability: experimental
+summary: Architecture-specific support for x86_64 and arm64.
+owns:
+- bootloader and firmware specifics per architecture
+- device trees and per-target enablement for arm64
+- architecture-specific build flags and quirks
+not_owns:
+- image assembly (build)
+- hardware detection logic (core.hardware)
+provides: []
+consumes: []
+dependencies: []
+adrs:
+- ADR-0001
+languages: []
+tasks_prefix: PLAT

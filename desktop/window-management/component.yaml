@@ -1,0 +1,26 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.window-management
+path: desktop/window-management
+edition: user
+status: planned
+stability: experimental
+summary: Window placement, tiling, workspace model and window animation policy.
+owns:
+- placement and focus policy
+- tiling and snapping behaviour
+- the workspace model
+- window animation policy within what the compositor allows
+not_owns:
+- rendering (desktop.compositor)
+- the workspace overview surface (desktop.shell.workspace)
+provides:
+- the workspace model consumed by shell surfaces
+consumes:
+- display-service
+- shell-api
+dependencies:
+- desktop.compositor
+adrs:
+- ADR-0002
+languages: []
+tasks_prefix: WM

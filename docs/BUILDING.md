@@ -1,0 +1,99 @@
+# Building OpenctlOS
+
+Last reviewed: 2026-09-12
+Implementation: `build/`, `packaging/`, `platform/`. Governing decisions: ADR-0001, ADR-0004.
+
+---
+
+## 1. Rules
+
+1. Images are produced from committed definitions only. A build must be runnable from a
+   clean clone.
+2. Nothing is configured by hand inside a VM and then depended upon. If you configure
+   something during exploration, convert it into a definition before relying on it
+   (see section 6).
+3. The same definition and the same inputs produce the same image digest. Where a toolchain
+   prevents that, the deviation is documented in `build/STATUS.md`.
+4. Both architectures build from the same definitions. Architecture-specific content lives in
+   `platform/<arch>/`.
+5. Every build records its inputs: base image digest, component versions, build host, and
+   toolchain versions. The record ships inside the image and is visible in `octl system info`.
+
+## 2. Layers
+
+```text
+base image (upstream, pinned by digest)
+    +  core content       (core/, packaging/system/)
+    =  OpenctlOS Core
+           + desktop content (desktop/, apps/)      = OpenctlOS User
+           + server content  (server/)              = OpenctlOS Server
+```
+
+Core must build and boot without any desktop or server content present. That property is a
+build-time test, not an aspiration.
+
+## 3. Commands
+
+```bash
+./dev setup                 # check host prerequisites, report what is missing
+./dev build <component>     # build one component's artifacts
+./dev image core            # build the Core image for the host architecture
+./dev image user            # build the User image
+./dev image server          # build the Server image
+./dev image user --arch arm64
+./dev iso user              # build installation media from an image
+./dev vm user               # boot the last built image in the test lab
+```
+
+Commands that are not implemented yet exit non-zero with a message naming the task that will
+implement them. They are never silently no-ops.
+
+## 4. Where things live
+
+| Path | Contents |
+|---|---|
+| `build/scripts/` | The build entry points invoked by `./dev` |
+| `build/images/` | Image definitions per edition and architecture |
+| `build/rootfs/` | Root filesystem composition inputs |
+| `build/iso/` | Installation media definitions |
+| `build/toolchains/` | Pinned toolchains and cross-build configuration |
+| `platform/x86_64/`, `platform/arm64/` | Architecture-specific content and firmware |
+| `packaging/` | Package definitions, repository layout, signing tooling |
+
+## 5. Cross-architecture builds
+
+ARM64 images build either natively on ARM build hosts or through emulation on x86_64. The
+preferred path is native, because emulated builds are slow enough to distort iteration time.
+The decision per build stage is recorded in `docs/ARM.md` and in `build/STATUS.md`.
+
+## 6. From manual experiment to definition
+
+Allowed workflow:
+
+```text
+explore in a disposable VM → capture what you did → write the definition →
+rebuild from the definition → verify in a fresh VM → delete the exploration VM
+```
+
+Not allowed: a test machine that works because of undocumented manual steps. If a build
+artifact cannot be reproduced from the repository, it does not exist for release purposes.
+
+## 7. Signing during development
+
+Development builds are signed with clearly-labelled development keys and self-identify as
+untrusted. Production keys never touch a developer machine or this repository
+(`docs/SECURITY.md` section 7).
+
+## 8. CI
+
+CI builds only what changed, using the component registry to map changed paths to components
+and their dependents. Release gates build every image for every architecture and run the full
+test suite (`docs/TESTING.md`).
+
+---
+
+## Related
+
+- `build/AGENTS.md` — working rules for the build system
+- `infrastructure/proxmox/` — the machines that run builds and tests
+- `docs/RELEASES.md` — what happens to an image after it is built

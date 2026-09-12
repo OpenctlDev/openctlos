@@ -1,0 +1,20 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: tools
+path: tools
+edition: core
+status: active
+stability: provisional
+summary: Repository tooling - registry validation, context bundles, doc scaffolding.
+owns:
+- ./dev subcommand implementations that are not build logic
+- the repository validator and the component scaffolder
+not_owns:
+- build logic (build)
+- CI configuration (infrastructure, .github)
+provides: []
+consumes: []
+dependencies: []
+adrs: []
+languages:
+- python
+tasks_prefix: TOOLS

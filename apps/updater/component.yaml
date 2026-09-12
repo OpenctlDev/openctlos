@@ -1,0 +1,22 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.updater
+path: apps/updater
+edition: user
+status: planned
+stability: experimental
+summary: Update user interface.
+owns:
+- update presentation - what is available, progress, reboot prompts, failure explanation
+not_owns:
+- the update mechanism (core.update); this application holds no update logic
+provides: []
+consumes:
+- update-service
+- notification-service
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0004
+- ADR-0005
+languages: []
+tasks_prefix: UPD-UI

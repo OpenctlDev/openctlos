@@ -1,0 +1,21 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.screenshot
+path: apps/screenshot
+edition: user
+status: planned
+stability: experimental
+summary: Screenshot and screen recording tool.
+owns:
+- capture UI, region selection, annotation and save or share actions
+not_owns:
+- the capture mechanism, which goes through desktop.portals
+provides: []
+consumes:
+- notification-service
+dependencies:
+- desktop.design-system
+- desktop.portals
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: SHOT

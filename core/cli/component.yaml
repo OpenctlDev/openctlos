@@ -1,0 +1,55 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.cli
+path: core/cli
+edition: core
+status: architecture-only
+stability: experimental
+summary: octl, the unified management CLI for both editions.
+owns:
+- the octl command surface and its output formats
+- human and machine-readable rendering of system state
+- shell completion and documentation of the CLI
+not_owns:
+- any subsystem logic; octl is a client of contracts only
+- replacing standard Linux utilities
+provides:
+- the octl command surface
+consumes:
+- update-service
+- system-status
+- network-status
+- display-service
+- store-api
+- account-service
+- cloud-drive
+- session-api
+dependencies:
+- core.update
+- core.base
+- core.networking
+adrs:
+- ADR-0006
+languages: []
+tasks_prefix: OCTL
+notes: 'octl is a client, never an implementation. If a subcommand needs logic that is not
+
+  in a contract, the fix is to extend the owning component and its contract, not to
+
+  put the logic here. Every subcommand supports `--json` for machine consumption, and
+
+  prints human-readable output by default. When a subsystem is absent (no Account, no
+
+  Cloud Drive, no update server reachable), the subcommand says so and exits non-zero
+
+  rather than pretending. octl must never become a replacement for `ip`, `systemctl`
+
+  or the container runtime; it coordinates them and reports state.
+
+  '
+open_questions:
+- Whether `octl` shells out to standard tools or speaks to their APIs directly per area.
+- Output stability policy: which fields of `--json` are covered by compatibility guarantees.
+first_tasks:
+- Implement `octl system info` reporting edition, version, architecture, image digest and signing identity.
+- Add the `--json` output contract and a golden-output test for `system info`.
+- Implement `octl system update` and `octl system rollback` against the update-service contract.

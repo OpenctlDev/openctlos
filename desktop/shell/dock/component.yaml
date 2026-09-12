@@ -1,0 +1,25 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.dock
+path: desktop/shell/dock
+edition: user
+status: planned
+stability: experimental
+summary: Application launch and window switching surface.
+owns:
+- the dock surface, its placement, autohide and magnification behaviour
+- pinned application list and running-window indicators
+not_owns:
+- window placement and focus policy (desktop.window-management)
+- application metadata (services.store.client, desktop entries)
+provides: []
+consumes:
+- shell-api
+- display-service
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: DOCK

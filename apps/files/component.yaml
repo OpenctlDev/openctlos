@@ -1,0 +1,23 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.files
+path: apps/files
+edition: user
+status: planned
+stability: experimental
+summary: File manager, including the Cloud Drive surface when it is present.
+owns:
+- browsing, file operations, search presentation and transfer progress
+- the cloud surface - placeholders, sync badges, conflict presentation
+not_owns:
+- sync logic (services.cloud-drive.sync-engine)
+- the file chooser used by sandboxed apps (desktop.portals)
+provides: []
+consumes:
+- cloud-drive
+- notification-service
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: FILES

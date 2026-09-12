@@ -1,0 +1,27 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.lockscreen
+path: desktop/shell/lockscreen
+edition: user
+status: planned
+stability: experimental
+summary: Lock and unlock surface, including privacy rules for on-screen content.
+owns:
+- the lock surface, unlock entry and failure feedback
+- what is visible while locked, including notification privacy
+not_owns:
+- authentication itself (core.accounts through session-api)
+- the credential store (core.security)
+provides: []
+consumes:
+- shell-api
+- session-api
+- notification-service
+- battery-status
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: LOCK

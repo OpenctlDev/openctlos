@@ -1,0 +1,25 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.workspace
+path: desktop/shell/workspace
+edition: user
+status: planned
+stability: experimental
+summary: Workspace overview and switching surface.
+owns:
+- the workspace overview surface and its transitions
+- workspace switching gestures and shortcuts at the shell layer
+not_owns:
+- workspace model and window assignment (desktop.window-management)
+provides: []
+consumes:
+- shell-api
+- display-service
+dependencies:
+- desktop.shell
+- desktop.design-system
+- desktop.window-management
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: WS

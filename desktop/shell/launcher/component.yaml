@@ -1,0 +1,26 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.launcher
+path: desktop/shell/launcher
+edition: user
+status: planned
+stability: experimental
+summary: Application launcher and system-wide search surface.
+owns:
+- the launcher surface and its search field
+- the search provider interface and result ranking
+- application grid and recents presentation
+not_owns:
+- file indexing (apps.files and the platform index)
+- Store search (services.store.client, surfaced as one provider)
+provides:
+- the launcher search provider interface
+consumes:
+- shell-api
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: LAUNCH

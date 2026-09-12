@@ -1,0 +1,38 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: installer.ui
+path: installer/ui
+edition: user
+status: planned
+stability: experimental
+summary: Graphical front end for the installer, used by the User edition.
+owns:
+- the graphical installation flow and its screens
+- presentation of disk, encryption and account steps
+not_owns:
+- installation logic, disk layout and configuration (installer)
+- the text front end, which is edition-neutral and lives in installer
+provides: []
+consumes:
+- display-service
+dependencies:
+- installer
+- desktop.design-system
+adrs:
+- ADR-0005
+- ADR-0006
+languages: []
+tasks_prefix: INSTALL-UI
+notes: 'This component exists because the installer itself must stay edition-neutral: the
+
+  Server edition installs from a text front end and must never pull in the design
+
+  system (ADR-0006). Keep every installation decision in `installer`; this component
+
+  only presents it. If a screen needs logic that the text front end cannot express,
+
+  the logic is in the wrong place.
+
+  '
+first_tasks:
+- Build the graphical flow over the installer's step model, using design-system components.
+- Verify that removing this component still leaves a working text installation path.

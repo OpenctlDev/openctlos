@@ -1,0 +1,20 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.store
+path: services/store
+edition: core
+status: architecture-only
+stability: experimental
+summary: Openctl Store - the split between UI, client, API, backend and repository.
+owns:
+- the store contract and the boundaries between its parts
+not_owns:
+- the Store UI (apps.store)
+- packaging policy (packaging, ADR-0003)
+provides:
+- store-api
+consumes: []
+dependencies: []
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: STORE

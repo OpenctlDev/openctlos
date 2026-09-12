@@ -1,0 +1,22 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.store.repository
+path: services/store/repository
+edition: core
+status: planned
+stability: experimental
+summary: Application repository - layout, index generation, artifact hosting, mirrors.
+owns:
+- repository layout and index format
+- index generation and publication
+- mirror policy and cache behaviour
+not_owns:
+- signing keys and custody (packaging.signing, docs/SECURITY.md)
+- the API service (services.store.backend)
+provides: []
+consumes: []
+dependencies:
+- services.store
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: STORE-REPO

@@ -1,0 +1,28 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.notifications
+path: desktop/shell/notifications
+edition: user
+status: planned
+stability: experimental
+summary: Notification delivery, history, do-not-disturb and per-application policy.
+owns:
+- the notification service implementation and its surfaces
+- history storage and retention
+- do-not-disturb and per-application policy
+- rate limiting
+not_owns:
+- the content of notifications, which comes from applications
+- the lockscreen privacy policy source (core.security defines sensitivity handling)
+provides:
+- notification-service
+consumes:
+- shell-api
+- session-api
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: NOTIF

@@ -1,0 +1,36 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.recovery.ui
+path: core/recovery/ui
+edition: user
+status: planned
+stability: experimental
+summary: Graphical front end for the recovery environment, used by the User edition.
+owns:
+- the graphical presentation of recovery actions and their consequences
+not_owns:
+- recovery actions themselves (core.recovery)
+- the text front end, which ships in both editions
+provides: []
+consumes:
+- display-service
+dependencies:
+- core.recovery
+- desktop.design-system
+adrs:
+- ADR-0004
+- ADR-0005
+- ADR-0006
+languages: []
+tasks_prefix: RECOV-UI
+notes: 'Recovery must work on a headless server over a serial console, so the actions live in
+
+  `core.recovery` and stay edition-neutral. This component adds a graphical face for the
+
+  User edition and is excluded from Server images. Every action it offers must state,
+
+  before it runs, exactly what it keeps and what it removes.
+
+  '
+first_tasks:
+- Present the recovery action list with its data-impact statements, over core.recovery.
+- Confirm the text front end alone is sufficient on a Server image.

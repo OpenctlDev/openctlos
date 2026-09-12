@@ -1,0 +1,29 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell
+path: desktop/shell
+edition: user
+status: architecture-only
+stability: experimental
+summary: The Openctl Shell runtime and the shell API its surfaces share.
+owns:
+- the shell runtime and surface lifecycle
+- the shell API and the surface placement declaration
+- shell-wide state - theme, quality level, accessibility preferences
+not_owns:
+- individual surface implementations (its child components)
+- compositor internals (desktop.compositor)
+provides:
+- shell-api
+consumes:
+- display-service
+- system-status
+- session-api
+dependencies:
+- desktop.compositor
+- desktop.design-system
+- core.base
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: SHELL

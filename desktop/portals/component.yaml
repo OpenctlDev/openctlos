@@ -1,0 +1,28 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.portals
+path: desktop/portals
+edition: user
+status: planned
+stability: experimental
+summary: XDG portal implementations - the only sanctioned path out of the application sandbox.
+owns:
+- portal backends for file chooser, screenshot, screencast, print, settings, notifications
+- the user-facing permission dialogs and their wording
+not_owns:
+- sandbox policy definition (core.security)
+- the services behind each portal
+provides:
+- portal backends for sandboxed applications
+consumes:
+- shell-api
+- notification-service
+- display-service
+- session-api
+dependencies:
+- desktop.shell
+- desktop.design-system
+- core.security
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: PORTAL

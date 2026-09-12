@@ -1,0 +1,22 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: packaging
+path: packaging
+edition: core
+status: architecture-only
+stability: experimental
+summary: System content definitions, application manifests, repository layout and signing policy.
+owns:
+- system package definitions and image content lists
+- application bundle manifests for applications we publish
+- signing policy and tooling
+not_owns:
+- signing keys, which never live in this repository
+- image assembly (build)
+provides: []
+consumes: []
+dependencies: []
+adrs:
+- ADR-0001
+- ADR-0003
+languages: []
+tasks_prefix: PKG

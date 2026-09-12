@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# OpenctlOS developer entry point.
+#
+# Every repository-wide command goes through here so that nobody has to remember
+# component-specific incantations. Commands that are not implemented yet exit non-zero and
+# name the task that will implement them; they are never silent no-ops.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+# Pick a Python that actually runs. On Windows, `python3` is often an App Store stub
+# that exits non-zero, so test each candidate rather than trusting `command -v`.
+pick_python() {
+  local candidate
+  for candidate in "${PYTHON:-}" python3 python py; do
+    [ -n "$candidate" ] || continue
+    if "$candidate" -c "import sys" >/dev/null 2>&1; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  echo "error: no working python3 found (set PYTHON=/path/to/python)" >&2
+  exit 1
+}
+PYTHON="$(pick_python)"
+
+die() { echo "error: $*" >&2; exit 1; }
+todo() { echo "not implemented yet: $1" >&2; echo "implemented by: $2" >&2; exit 2; }
+
+usage() {
+  cat <<'USAGE'
+usage: ./dev <command> [arguments]
+
+discovery
+  components [--graph]        list every component id, path and status
+  component <id>              show one component's directory and context file
+  context <id> [--bundle]     print the reading list for a component; --bundle writes a file
+
+work
+  setup                       check host prerequisites for building and testing
+  build <component>           build one component
+  test <component|tier>       run a component's tests, or a tier (integration, system, ...)
+  lint                        run formatters and linters
+  doctor                      validate the registry and the documentation invariants
+  scaffold [id ...]           regenerate documents owned by components.yaml
+
+images
+  image core|user|server [--arch x86_64|arm64]
+  iso user|server
+  vm user|server              boot the last built image in the test lab
+
+See AGENTS.md for the working rules and docs/COMPONENTS.md for the component index.
+USAGE
+}
+
+registry_query() {
+  "$PYTHON" - "$@" <<'PY'
+import sys, yaml, pathlib
+root = pathlib.Path(__file__).resolve().parent if False else pathlib.Path(".")
+data = yaml.safe_load(open("components.yaml", encoding="utf-8"))
+components = data["components"]
+mode = sys.argv[1]
+
+if mode == "list":
+    width = max(len(c) for c in components)
+    for cid, c in components.items():
+        print(f"{cid.ljust(width)}  {c['path'].ljust(34)}  {c['edition']:<6}  {c['status']:<18}  {c['tasks_prefix']}")
+elif mode == "graph":
+    for cid, c in components.items():
+        deps = c.get("dependencies") or []
+        print(cid)
+        for dep in deps:
+            print(f"  -> {dep}")
+        for contract in c.get("consumes") or []:
+            print(f"  ~> contract:{contract}")
+elif mode == "one":
+    cid = sys.argv[2]
+    if cid not in components:
+        matches = [c for c in components if cid in c or components[c]["path"] == cid.strip("/")]
+        if len(matches) != 1:
+            print(f"unknown component: {cid}", file=sys.stderr)
+            sys.exit(1)
+        cid = matches[0]
+    c = components[cid]
+    print(f"component:   {cid}")
+    print(f"path:        {c['path']}")
+    print(f"context:     {c['path']}/CONTEXT.md")
+    print(f"edition:     {c['edition']}")
+    print(f"status:      {c['status']} ({c['stability']})")
+    print(f"task prefix: {c['tasks_prefix']}")
+    print(f"summary:     {c['summary']}")
+elif mode == "resolve":
+    cid = sys.argv[2]
+    if cid in components:
+        print(cid); sys.exit(0)
+    for candidate, c in components.items():
+        if c["path"] == cid.strip("/"):
+            print(candidate); sys.exit(0)
+    print(f"unknown component: {cid}", file=sys.stderr)
+    sys.exit(1)
+PY
+}
+
+cmd="${1:-}"
+[ -n "$cmd" ] || { usage; exit 1; }
+shift || true
+
+case "$cmd" in
+  -h|--help|help) usage ;;
+
+  components)
+    if [ "${1:-}" = "--graph" ]; then registry_query graph; else registry_query list; fi
+    ;;
+
+  component)
+    [ $# -ge 1 ] || die "usage: ./dev component <id>"
+    registry_query one "$1"
+    ;;
+
+  context)
+    [ $# -ge 1 ] || die "usage: ./dev context <id> [--bundle]"
+    "$PYTHON" tools/context.py "$@"
+    ;;
+
+  doctor)
+    "$PYTHON" tools/validate_repo.py "$@"
+    ;;
+
+  scaffold)
+    "$PYTHON" tools/scaffold_component.py "$@"
+    ;;
+
+  setup)
+    echo "checking host prerequisites"
+    missing=0
+    for tool in git "$PYTHON"; do
+      if command -v "$tool" >/dev/null 2>&1; then
+        echo "  ok       $tool"
+      else
+        echo "  MISSING  $tool"; missing=1
+      fi
+    done
+    if "$PYTHON" -c "import yaml" >/dev/null 2>&1; then
+      echo "  ok       python yaml module"
+    else
+      echo "  MISSING  python yaml module (pip install pyyaml)"; missing=1
+    fi
+    echo
+    echo "image build prerequisites are not defined yet; implemented by BUILD-001."
+    [ "$missing" -eq 0 ] || die "install the missing tools above"
+    echo "repository tooling is ready: try ./dev components"
+    ;;
+
+  build)
+    [ $# -ge 1 ] || die "usage: ./dev build <component>"
+    id="$(registry_query resolve "$1")"
+    todo "build $id" "that component's first implementation task (see its TASKS.md)"
+    ;;
+
+  test)
+    [ $# -ge 1 ] || die "usage: ./dev test <component|tier>"
+    case "$1" in
+      integration|system|boot|desktop|hardware|unit|--changed)
+        todo "test tier $1" "TEST-001 in tests/TASKS.md" ;;
+      *)
+        id="$(registry_query resolve "$1")"
+        todo "test $id" "that component's first implementation task (see its TASKS.md)" ;;
+    esac
+    ;;
+
+  lint)
+    todo "lint" "TOOLS-002 (lint configuration, once the first languages are chosen)"
+    ;;
+
+  image)
+    [ $# -ge 1 ] || die "usage: ./dev image core|user|server [--arch x86_64|arm64]"
+    todo "image $1" "BUILD-001 (core), BUILD-003 (user, server)"
+    ;;
+
+  iso)
+    [ $# -ge 1 ] || die "usage: ./dev iso user|server"
+    todo "iso $1" "BUILD-005"
+    ;;
+
+  vm)
+    [ $# -ge 1 ] || die "usage: ./dev vm user|server"
+    todo "vm $1" "PROX-004 (disposable test targets)"
+    ;;
+
+  *)
+    die "unknown command: $cmd (try ./dev help)"
+    ;;
+esac

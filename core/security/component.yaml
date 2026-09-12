@@ -1,0 +1,28 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.security
+path: core/security
+edition: core
+status: planned
+stability: experimental
+summary: Secure Boot, TPM, disk encryption, MAC policy, sandbox policy and credential storage.
+owns:
+- Secure Boot and measured-boot policy
+- TPM usage and key sealing
+- disk encryption policy and recovery keys
+- mandatory access control and seccomp policy
+- the credential store
+- the sandbox policy consumed by portals and the Store
+not_owns:
+- artifact signing infrastructure (packaging)
+- update verification logic (core.update, which uses this component's key material)
+provides:
+- credential store interface
+- sandbox policy definition
+consumes: []
+dependencies: []
+adrs:
+- ADR-0001
+- ADR-0003
+- ADR-0004
+languages: []
+tasks_prefix: SEC

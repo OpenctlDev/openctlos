@@ -1,0 +1,28 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.recovery
+path: core/recovery
+edition: core
+status: planned
+stability: experimental
+summary: Recovery environment - repair, rollback, restore, reset, reinstall, diagnostics.
+owns:
+- the recovery environment image and its boot path
+- repair, restore, reset and reinstall actions
+- the diagnostic bundle
+- text and graphical recovery front ends
+not_owns:
+- normal-path rollback (core.update)
+- installation of a fresh system (installer, which recovery invokes)
+provides:
+- recovery actions exposed to core.cli
+consumes:
+- update-service
+- session-api
+dependencies:
+- core.update
+- core.boot
+- core.security
+adrs:
+- ADR-0004
+languages: []
+tasks_prefix: RECOV

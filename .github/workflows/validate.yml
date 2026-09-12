@@ -1,0 +1,29 @@
+name: validate
+
+# Documentation and registry invariants. This is the check that keeps the repository able to
+# explain itself: component context files, contract references, ADR references, edition
+# boundaries and task files. See tools/validate_repo.py.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install tooling dependencies
+        run: pip install pyyaml
+
+      - name: Validate registry and documentation
+        run: ./dev doctor
+
+      - name: Check generated documents are current
+        run: python tools/scaffold_component.py --check

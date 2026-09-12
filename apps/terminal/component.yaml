@@ -1,0 +1,20 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.terminal
+path: apps/terminal
+edition: user
+status: planned
+stability: experimental
+summary: Terminal emulator.
+owns:
+- terminal emulation, tabs, splits, profiles and colour schemes
+not_owns:
+- the shell the user runs
+- octl behaviour (core.cli)
+provides: []
+consumes: []
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: TERM

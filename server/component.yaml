@@ -1,0 +1,48 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: server
+path: server
+edition: server
+status: architecture-only
+stability: experimental
+summary: OpenctlOS Server edition - image, roles, services and management.
+owns:
+- the server image composition and its footprint budget
+- server roles - container host, storage, edge, build
+- SSH, firewall defaults and headless management ergonomics
+not_owns:
+- Core subsystems it shares with the User edition
+- anything in desktop or apps; a dependency there is a build failure
+provides: []
+consumes:
+- update-service
+- network-status
+- session-api
+dependencies:
+- core
+adrs:
+- ADR-0006
+languages: []
+tasks_prefix: SRV
+notes: 'The Server edition shares Core and adds server content only (ADR-0006). A
+
+  dependency on any desktop or apps component is a build failure, not a code-review
+
+  comment: CI builds the Server image with desktop content absent. Everything must be
+
+  drivable over SSH and scriptable non-interactively, because the reference user is
+
+  headless. Footprint is a feature - idle memory under 400 MB with SSH and the update
+
+  service running - so a new default service must justify its cost in STATUS.md.
+
+  Roles are declarative, idempotent, reversible and visible in `octl system info`.
+
+  '
+open_questions:
+- Which OCI runtime, and whether it belongs to Core or to Server content.
+- Whether cluster-level management is in scope for 1.0.
+- Remote recovery for headless machines beyond serial access.
+first_tasks:
+- Build the Server image from Core with SSH, firewall defaults and no desktop content.
+- Add the CI check that fails the build if a desktop component is pulled in.
+- Measure idle memory and boot-to-SSH time, and record them in STATUS.md.

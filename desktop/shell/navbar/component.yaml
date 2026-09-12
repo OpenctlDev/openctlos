@@ -1,0 +1,28 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.shell.navbar
+path: desktop/shell/navbar
+edition: user
+status: architecture-only
+stability: experimental
+summary: Top navigation surface - status indicators, active application, system menu trigger.
+owns:
+- the navbar surface, its layout and its per-output placement
+- status indicator presentation
+- the active application title and the system menu trigger
+not_owns:
+- Wi-Fi, audio, battery or update implementations, which it reads through contracts
+- the control center panel (desktop.shell.control-center)
+- notification storage (desktop.shell.notifications)
+provides: []
+consumes:
+- shell-api
+- system-status
+- display-service
+dependencies:
+- desktop.shell
+- desktop.design-system
+adrs:
+- ADR-0002
+- ADR-0005
+languages: []
+tasks_prefix: NAV

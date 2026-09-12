@@ -1,0 +1,26 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core.boot
+path: core/boot
+edition: core
+status: planned
+stability: experimental
+summary: Bootloader configuration, boot entries, measured boot and boot branding.
+owns:
+- bootloader configuration and generated boot entries
+- deployment boot entries and fallback ordering
+- measured boot into the TPM
+- boot-time branding
+not_owns:
+- staging deployments (core.update)
+- disk encryption policy (core.security)
+- firmware and device trees (platform)
+provides:
+- boot entry management used by core.update and core.recovery
+consumes: []
+dependencies:
+- core.security
+adrs:
+- ADR-0001
+- ADR-0004
+languages: []
+tasks_prefix: BOOT

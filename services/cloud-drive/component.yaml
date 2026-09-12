@@ -1,0 +1,22 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.cloud-drive
+path: services/cloud-drive
+edition: core
+status: planned
+stability: experimental
+summary: Openctl Cloud Drive - client, backend and sync engine.
+owns:
+- the cloud storage backend and its protocol
+- the on-device client and its integration points
+not_owns:
+- the file manager UI (apps.files)
+- account authentication (services.account)
+provides:
+- cloud-drive
+consumes:
+- account-service
+dependencies:
+- services.account
+adrs: []
+languages: []
+tasks_prefix: DRIVE

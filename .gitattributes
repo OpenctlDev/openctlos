@@ -1,0 +1,19 @@
+# OpenctlOS builds Linux images. Everything in this repository is LF, on every platform,
+# so that a script written on Windows still runs inside an image.
+* text=auto eol=lf
+
+# Shell scripts and the developer entry point must stay executable and LF.
+dev             text eol=lf
+*.sh            text eol=lf
+*.py            text eol=lf
+*.yaml          text eol=lf
+*.yml           text eol=lf
+
+# Binary assets: never converted, never diffed as text.
+*.png           binary
+*.jpg           binary
+*.ico           binary
+*.woff2         binary
+*.img           binary
+*.iso           binary
+*.qcow2         binary

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to OpenctlOS are recorded here. Component-level detail belongs in each
+component's own `CHANGELOG.md`; this file records repository- and product-level changes.
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versioning: see [docs/RELEASES.md](docs/RELEASES.md).
+
+## [Unreleased]
+
+### Added
+
+- Repository foundation: root `AGENTS.md`, `README.md`, `STATUS.md`, `ROADMAP.md`,
+  `CONTRIBUTING.md`.
+- Component documentation hierarchy (`AGENTS.md`, `CONTEXT.md`, `README.md`, `STATUS.md`,
+  `TASKS.md`, `component.yaml`) across core, desktop, apps, services, server, installer,
+  packaging, platform, build, infrastructure, tests and tools.
+- Machine-readable component registry `components.yaml` and the component index
+  `docs/COMPONENTS.md`.
+- Cross-component contracts under `docs/contracts/`.
+- Architecture Decision Records ADR-0001 … ADR-0006, all in `Proposed` state.
+- `./dev` developer entry point: `setup`, `components`, `component`, `context`
+  (`--bundle`), `build`, `test`, `lint`, `doctor`.
+- `tools/validate_repo.py` documentation and registry validator, wired into CI.
+- Task infrastructure under `.tasks/` with stable task IDs.

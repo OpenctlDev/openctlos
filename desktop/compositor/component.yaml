@@ -1,0 +1,46 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: desktop.compositor
+path: desktop/compositor
+edition: user
+status: architecture-only
+stability: experimental
+summary: Wayland session - outputs, input routing, rendering, protocols, display configuration.
+owns:
+- the compositor choice, configuration and session startup
+- output enumeration and display configuration
+- input routing and Wayland protocol surface
+- maintained compositor patches and their upstreaming plan
+not_owns:
+- shell surfaces (desktop.shell)
+- window placement policy (desktop.window-management)
+- portal implementations (desktop.portals)
+provides:
+- display-service
+consumes: []
+dependencies:
+- core.hardware
+adrs:
+- ADR-0002
+languages: []
+tasks_prefix: COMP
+notes: 'This component is the only place allowed to know which compositor OpenctlOS uses
+
+  (ADR-0002). Everything the shell needs is expressed through the shell-api and
+
+  display-service contracts, so that a compositor change is confined here. Upstream
+
+  changes are carried as maintained patches in `patches/` with a stated upstreaming
+
+  plan; a fork is not acceptable. Session startup, seat and input configuration, and
+
+  the Wayland protocol set we enable all belong here.
+
+  '
+open_questions:
+- Reference compositor choice is provisional until the ADR-0002 gate runs.
+- HDR and colour-management scope for 1.0 versus after 1.0.
+- How much window animation is controllable from desktop.window-management.
+first_tasks:
+- Stand up a minimal graphical session on the Core image with no upstream shell present.
+- Implement the display-service contract and verify hotplug and mixed-scale multi-monitor.
+- Measure frame timing at each quality level on the low-end reference target.

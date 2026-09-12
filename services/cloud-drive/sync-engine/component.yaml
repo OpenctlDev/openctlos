@@ -1,0 +1,24 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.cloud-drive.sync-engine
+path: services/cloud-drive/sync-engine
+edition: core
+status: planned
+stability: experimental
+summary: On-device sync engine - placeholders, conflict handling, selective sync.
+owns:
+- the sync state machine, conflict detection and resolution
+- placeholder and pinning behaviour
+- bandwidth and metered-connection policy
+not_owns:
+- UI presentation of sync state (apps.files, control center)
+- server-side storage (services.cloud-drive backend)
+provides:
+- cloud-drive
+consumes:
+- account-service
+- network-status
+dependencies:
+- services.cloud-drive
+adrs: []
+languages: []
+tasks_prefix: SYNC

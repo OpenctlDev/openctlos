@@ -1,0 +1,43 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps
+path: apps
+edition: user
+status: architecture-only
+stability: experimental
+summary: System applications that ship inside the image.
+owns:
+- which applications are system applications and why
+- shared application conventions and packaging of system apps
+not_owns:
+- third-party applications (services.store)
+- shell surfaces (desktop.shell)
+provides: []
+consumes: []
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0003
+- ADR-0005
+languages: []
+tasks_prefix: APPS
+notes: 'Applications in this directory ship inside the image because they must work before
+
+  any repository is reachable (ADR-0003). That privilege comes with rules: a system
+
+  application consumes contracts only, never another application''s internals; it uses
+
+  the design system for every visual value; it must start and render something useful
+
+  when the service behind it is unavailable; and it must be keyboard-navigable and
+
+  screen-reader usable. Adding a new system application requires justification, since
+
+  anything that can ship from the Store should.
+
+  '
+open_questions:
+- Which applications are required for the Developer Preview and which can wait.
+- Whether Files owns the Cloud Drive surface or Cloud Drive provides a shared component.
+first_tasks:
+- Write the shared conventions for system applications - structure, packaging, testing.
+- Decide the Developer Preview application set and record it in ROADMAP.md.

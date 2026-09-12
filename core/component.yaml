@@ -1,0 +1,21 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: core
+path: core
+edition: core
+status: architecture-only
+stability: experimental
+summary: Shared OS foundation for both editions.
+owns:
+- the definition of what OpenctlOS Core contains
+- coordination between core subsystems
+not_owns:
+- desktop session and shell (desktop)
+- server roles (server)
+provides: []
+consumes: []
+dependencies: []
+adrs:
+- ADR-0001
+- ADR-0006
+languages: []
+tasks_prefix: CORE

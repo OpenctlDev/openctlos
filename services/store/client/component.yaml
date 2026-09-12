@@ -1,0 +1,26 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: services.store.client
+path: services/store/client
+edition: core
+status: planned
+stability: experimental
+summary: On-device store client - verification, installation, updates of applications.
+owns:
+- index and artifact verification on the device
+- installation, update and removal of application bundles
+- the local application catalogue cache
+not_owns:
+- UI (apps.store)
+- the system update path (core.update)
+provides:
+- the on-device application management interface used by apps.store and octl
+consumes:
+- store-api
+- notification-service
+dependencies:
+- services.store
+- core.security
+adrs:
+- ADR-0003
+languages: []
+tasks_prefix: STORE-CL

@@ -1,0 +1,20 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: infrastructure.proxmox
+path: infrastructure/proxmox
+edition: infra
+status: architecture-only
+stability: experimental
+summary: The Proxmox development lab - hosts, VMs, networks and their reproducible definitions.
+owns:
+- the inventory of lab VMs and networks, and how to recreate them
+- snapshot and template policy for disposable test VMs
+not_owns:
+- unrelated workloads already running on the Proxmox host
+- credentials, which stay in a git-ignored .env
+provides: []
+consumes: []
+dependencies:
+- infrastructure
+adrs: []
+languages: []
+tasks_prefix: PROX

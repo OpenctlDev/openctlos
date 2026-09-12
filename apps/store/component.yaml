@@ -1,0 +1,26 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.store
+path: apps/store
+edition: user
+status: planned
+stability: experimental
+summary: Store user interface.
+owns:
+- browsing, search, application pages and install progress presentation
+- permission presentation before installation
+not_owns:
+- download, verification and installation (services.store.client)
+- the repository and its policy (services.store.repository)
+provides: []
+consumes:
+- store-api
+- account-service
+- notification-service
+dependencies:
+- desktop.design-system
+- services.store.client
+adrs:
+- ADR-0003
+- ADR-0005
+languages: []
+tasks_prefix: STORE-UI

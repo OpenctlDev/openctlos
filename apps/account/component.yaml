@@ -1,0 +1,22 @@
+# Generated from /components.yaml by tools/scaffold_component.py. Do not edit.
+component: apps.account
+path: apps/account
+edition: user
+status: planned
+stability: experimental
+summary: Openctl Account application - sign-in, devices, sync state.
+owns:
+- sign-in and sign-out flows, device list, sync state presentation
+not_owns:
+- the account service (services.account)
+- local user management (core.accounts, surfaced by apps.settings)
+provides: []
+consumes:
+- account-service
+- cloud-drive
+dependencies:
+- desktop.design-system
+adrs:
+- ADR-0005
+languages: []
+tasks_prefix: ACC-UI
