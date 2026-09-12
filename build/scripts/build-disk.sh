@@ -45,6 +45,14 @@ podman image exists "$IMAGE" || { echo "no image $IMAGE; run ./dev image $EDITIO
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519.pub}"
 [ -r "$SSH_KEY" ] || { echo "no readable SSH public key at $SSH_KEY (pass --ssh-key)" >&2; exit 1; }
 
+# bootc-image-builder runs privileged, so it reads root's container storage, while
+# `./dev image` builds into the developer's rootless storage. Hand the image over rather than
+# forcing every image build to run as root.
+if ! sudo podman image exists "$IMAGE"; then
+    echo "handing $IMAGE to root's container storage"
+    podman save --format oci-archive "$IMAGE" | sudo podman load
+fi
+
 mkdir -p "$OUTPUT"
 CONFIG="$OUTPUT/config.toml"
 {

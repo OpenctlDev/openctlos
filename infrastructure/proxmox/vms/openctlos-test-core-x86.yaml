@@ -1,0 +1,19 @@
+# Disposable test target for OpenctlOS Core (CORE-001). Recreated per test run; it holds
+# nothing of value, and anything learned from it belongs in the repository instead.
+vmid: 102
+name: openctlos-test-core-x86
+purpose: boot the OpenctlOS Core disk image and verify identity
+disposable: true
+cores: 2
+memory: 4096
+balloon: 0
+disk_gb: 0          # the disk comes from the built image, not from an empty volume
+storage: local
+bridge: vmbr0
+disk_image: /var/lib/vz/template/openctlos/openctlos-core.qcow2
+bios: ovmf          # bootc disk images boot via UEFI
+machine: q35
+tags: openctlos
+notes: |
+  Secure Boot is not enabled yet (pre-enrolled-keys=0). Enabling it is part of the ADR-0001
+  Secure Boot gap recorded in docs/SECURITY.md section 2.

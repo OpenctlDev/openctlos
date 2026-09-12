@@ -32,8 +32,32 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 NODE_NAME = "proxmox-debian"
-OWNED_VMIDS = {101}          # extend only together with VMS.md
+VM_DEFS = pathlib.Path(__file__).resolve().parent.parent / "vms"
 GUEST_USER = "openctl"
+
+
+def vm_definitions() -> dict:
+    """Every VM this project owns, keyed by vmid, read from infrastructure/proxmox/vms/.
+
+    The definitions are the source of ownership: a machine with no definition is not ours,
+    and no write path here will touch it."""
+    import yaml
+
+    out = {}
+    for path in sorted(VM_DEFS.glob("*.yaml")):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        out[int(spec["vmid"])] = spec
+    return out
+
+
+def require_ours(vmid: int) -> dict:
+    definitions = vm_definitions()
+    if vmid not in definitions:
+        sys.exit(
+            f"vm {vmid} has no definition in {VM_DEFS} - refusing to touch a machine that is "
+            f"not ours (see infrastructure/proxmox/AGENTS.md)"
+        )
+    return definitions[vmid]
 
 
 def env() -> dict:
@@ -162,7 +186,7 @@ def cmd_vms(config: dict) -> int:
     get = api_session(config)
     gb = lambda value: round((value or 0) / 1024 ** 3, 1)
     for vm in sorted(get("/cluster/resources?type=vm"), key=lambda item: item.get("vmid", 0)):
-        owner = "ours" if vm.get("vmid") in OWNED_VMIDS else "NOT OURS"
+        owner = "ours" if vm.get("vmid") in vm_definitions() else "NOT OURS"
         print(f"{vm.get('vmid'):<5} {vm.get('name', ''):<24} {vm.get('status'):<9} "
               f"cpu={vm.get('maxcpu')} mem={gb(vm.get('maxmem'))}G  [{owner}]")
     return 0
@@ -179,8 +203,7 @@ def cmd_node_exec(config: dict, command: str) -> int:
 
 
 def cmd_guest_exec(config: dict, vmid: int, command: str) -> int:
-    if vmid not in OWNED_VMIDS:
-        sys.exit(f"vm {vmid} is not in OWNED_VMIDS - refusing to touch a machine that is not ours")
+    require_ours(vmid)
     node = node_client(config)
     guest, address = guest_client(config, node, vmid)
     code, out, err = run(guest, command)
@@ -233,6 +256,98 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
         return code
 
 
+def cmd_publish_disk(config: dict, vmid: int, guest_path: str, name: str) -> int:
+    """Move a built disk image from a guest to the node's template directory.
+
+    The guest serves it over HTTP on the lab bridge and the node fetches it, so no credential
+    has to be copied into the guest and nothing large passes through a developer machine."""
+    require_ours(vmid)
+    node = node_client(config)
+    guest, address = guest_client(config, node, vmid)
+
+    code, out, _ = run(guest, f"test -r {guest_path} && stat -c %s {guest_path}")
+    if code != 0:
+        sys.exit(f"no readable file at {guest_path} on vm {vmid}")
+    size = int(out.strip())
+    print(f"publishing {guest_path} ({round(size / 1024 ** 3, 2)} GB) from vm {vmid}")
+
+    serve_dir = guest_path.rsplit("/", 1)[0]
+    filename = guest_path.rsplit("/", 1)[1]
+    guest.exec_command(f"cd {serve_dir} && timeout 1800 python3 -m http.server 8099 >/dev/null 2>&1")
+    target = f"/var/lib/vz/template/openctlos/{name}"
+    code, out, err = run(
+        node,
+        f"mkdir -p /var/lib/vz/template/openctlos && "
+        f"curl -fsS --retry 5 --retry-delay 2 -o {target} http://{address}:8099/{filename} && "
+        f"ls -lh {target}",
+        timeout=3600,
+    )
+    print(out.strip() or err.strip())
+    run(guest, "pkill -f 'http.server 8099' || true")
+    guest.close()
+    node.close()
+    if code != 0:
+        return code
+    print(f"published to {target} on the node")
+    return 0
+
+
+def cmd_vm_create(config: dict, name: str) -> int:
+    """Create one of our VMs from its definition in infrastructure/proxmox/vms/."""
+    spec_path = VM_DEFS / f"{name}.yaml"
+    if not spec_path.exists():
+        sys.exit(f"no definition at {spec_path}")
+    import yaml
+
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    vmid = int(spec["vmid"])
+    require_ours(vmid)
+
+    node = node_client(config)
+    code, out, _ = run(node, f"qm status {vmid} 2>&1 | head -1")
+    if "status:" in out:
+        print(f"vm {vmid} already exists: {out.strip()}")
+        node.close()
+        return 0
+
+    create = [
+        f"qm create {vmid}",
+        f"--name {spec['name']}",
+        f"--cores {spec['cores']} --sockets 1 --cpu host",
+        f"--memory {spec['memory']} --balloon {spec.get('balloon', 0)}",
+        f"--net0 virtio,bridge={spec.get('bridge', 'vmbr0')}",
+        "--ostype l26 --agent enabled=1 --onboot 0 --serial0 socket --vga serial0",
+        f"--scsihw virtio-scsi-single --tags {spec.get('tags', 'openctlos')}",
+    ]
+    if spec.get("bios") == "ovmf":
+        create.append(f"--bios ovmf --machine {spec.get('machine', 'q35')} "
+                      f"--efidisk0 {spec['storage']}:1,efitype=4m,pre-enrolled-keys=0")
+    code, out, err = run(node, " ".join(create))
+    print(out.strip() or err.strip())
+    if code != 0:
+        node.close()
+        return code
+
+    if spec.get("disk_image"):
+        code, out, err = run(
+            node,
+            f"qm importdisk {vmid} {spec['disk_image']} {spec['storage']} --format qcow2",
+            timeout=3600,
+        )
+        print(out.strip()[-300:] or err.strip()[-300:])
+        run(node, f"qm set {vmid} --scsi0 {spec['storage']}:{vmid}/vm-{vmid}-disk-1.qcow2,"
+                  f"iothread=1,discard=on,ssd=1 --boot order=scsi0")
+    elif spec.get("disk_gb"):
+        run(node, f"qm set {vmid} --scsi0 {spec['storage']}:{spec['disk_gb']},"
+                  f"iothread=1,discard=on,ssd=1 --boot order=scsi0")
+
+    code, out, _ = run(node, f"qm config {vmid}")
+    print(out.strip())
+    node.close()
+    print(f"created vm {vmid} ({spec['name']}) - record it in infrastructure/proxmox/VMS.md")
+    return 0
+
+
 def cmd_guest_ip(config: dict, vmid: int) -> int:
     node = node_client(config)
     print(guest_ip(node, vmid))
@@ -255,6 +370,12 @@ def main() -> int:
     sync = sub.add_parser("sync", help="copy the committed tree (git HEAD) into a guest")
     sync.add_argument("vmid", type=int)
     sync.add_argument("destination", nargs="?", default="~/openctlos")
+    publish = sub.add_parser("publish-disk", help="move a built disk image from a guest to the node")
+    publish.add_argument("vmid", type=int)
+    publish.add_argument("guest_path")
+    publish.add_argument("name")
+    vm_create = sub.add_parser("vm-create", help="create one of our VMs from its definition")
+    vm_create.add_argument("name")
 
     args = parser.parse_args()
     config = env()
@@ -271,6 +392,10 @@ def main() -> int:
         return cmd_guest_ip(config, args.vmid)
     if args.command == "sync":
         return cmd_sync(config, args.vmid, args.destination)
+    if args.command == "publish-disk":
+        return cmd_publish_disk(config, args.vmid, args.guest_path, args.name)
+    if args.command == "vm-create":
+        return cmd_vm_create(config, args.name)
     return 1
 
 
