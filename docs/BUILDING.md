@@ -41,9 +41,19 @@ build-time test, not an aspiration.
 ./dev image user            # build the User image
 ./dev image server          # build the Server image
 ./dev image user --arch arm64
+./dev disk core             # bootable disk image (qcow2) from the built OCI image
 ./dev iso user              # build installation media from an image
 ./dev vm user               # boot the last built image in the test lab
 ```
+
+Two artifacts, two purposes: `./dev image` produces the OCI image a device **updates** to,
+and `./dev disk` produces what a device **boots the first time**. They are separate commands
+because the disk build runs a privileged container that writes partition tables, and no
+ordinary image build should need that privilege.
+
+Two podman storages: `./dev image` builds rootless, while the disk builder runs as root and
+reads root's storage. `./dev disk` hands the image over (`podman save` into `sudo podman
+load`) rather than forcing image builds to run as root.
 
 Commands that are not implemented yet exit non-zero with a message naming the task that will
 implement them. They are never silently no-ops.
@@ -77,6 +87,13 @@ rebuild from the definition → verify in a fresh VM → delete the exploration 
 
 Not allowed: a test machine that works because of undocumented manual steps. If a build
 artifact cannot be reproduced from the repository, it does not exist for release purposes.
+
+## 6a. Install defaults belong to us
+
+The image replaces the base distribution's identity with Openctl identity, so nothing
+downstream can infer defaults from the base any more. They are declared in the image at
+`/usr/lib/bootc/install/`, which is also what `bootc install` reads on real hardware. The
+root filesystem is currently xfs; the reasoning is in that file, and changing it is an ADR.
 
 ## 7. Signing during development
 
