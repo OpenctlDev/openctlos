@@ -49,7 +49,9 @@ RUN set -eux; \
       > /usr/lib/openctl/build-record; \
     sed -i "s/@VERSION@/${OPENCTL_VERSION}/g; s/@EDITION@/${OPENCTL_EDITION}/g" /usr/lib/os-release; \
     ln -sf /usr/lib/os-release /etc/os-release; \
-    chmod 0755 /usr/bin/octl
+    chmod 0755 /usr/bin/octl /usr/libexec/openctl-identity; \
+    echo openctlos > /usr/lib/hostname; \
+    systemctl enable openctl-identity.service
 
 # A bootc image must still be a valid bootc image after we change it.
 RUN bootc container lint

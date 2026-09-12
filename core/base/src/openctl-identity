@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Publish the running system's identity where anything can read it.
+#
+# The deployment digest lives behind `bootc status`, which requires root. System identity is
+# not privileged information, and unprivileged consumers need it: `octl system info` run by a
+# user, and later the system-status aggregator that feeds the shell (see
+# docs/contracts/system-status.md, Identity section).
+#
+# This runs once at boot and writes /run/openctl/deployment, world-readable, key=value.
+set -euo pipefail
+
+OUT_DIR=/run/openctl
+OUT="$OUT_DIR/deployment"
+
+mkdir -p "$OUT_DIR"
+umask 022
+
+digest=""
+booted_image=""
+booted_transport=""
+staged_digest=""
+
+if command -v bootc >/dev/null 2>&1; then
+    status="$(bootc status --json 2>/dev/null || true)"
+    if [ -n "$status" ]; then
+        # One JSON blob, three values; keep the extraction obvious rather than clever.
+        digest="$(printf '%s' "$status" | sed -n 's/.*"booted".*/&/p' >/dev/null 2>&1; \
+                  printf '%s' "$status" | tr -d ' \n' \
+                  | sed -n 's/.*"booted":{[^}]*"image":{[^}]*"imageDigest":"\([^"]*\)".*/\1/p' \
+                  | head -1)"
+        [ -n "$digest" ] || digest="$(printf '%s' "$status" \
+            | sed -n 's/.*"imageDigest": *"\([^"]*\)".*/\1/p' | head -1)"
+        booted_image="$(printf '%s' "$status" \
+            | sed -n 's/.*"image": *"\([^"]*\)".*/\1/p' | head -1)"
+        booted_transport="$(printf '%s' "$status" \
+            | sed -n 's/.*"transport": *"\([^"]*\)".*/\1/p' | head -1)"
+    fi
+fi
+
+{
+    printf 'deployed_digest=%s\n' "${digest:-unknown}"
+    printf 'deployed_image=%s\n'  "${booted_image:-unknown}"
+    printf 'transport=%s\n'       "${booted_transport:-unknown}"
+    printf 'staged_digest=%s\n'   "${staged_digest:-none}"
+    printf 'published_at=%s\n'    "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$OUT.tmp"
+mv "$OUT.tmp" "$OUT"
+chmod 0644 "$OUT"

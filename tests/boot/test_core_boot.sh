@@ -51,6 +51,13 @@ check "warns about development signing" "not trusted"      "$info"
 json="$("$PYTHON" "$LAB" guest-exec "$VMID" "octl system info --json" 2>&1 || true)"
 check "deployed digest is reported"     '"imageDigest": "sha256:' "$json"
 
+published="$("$PYTHON" "$LAB" guest-exec "$VMID" "cat /run/openctl/deployment" 2>&1 || true)"
+check "identity is published at boot"   "deployed_digest=sha256:" "$published"
+check "identity is readable unprivileged" "transport=" "$published"
+
+hostname="$("$PYTHON" "$LAB" guest-exec "$VMID" "hostname" 2>&1 || true)"
+check "default hostname is ours"        "openctlos" "$hostname"
+
 echo "os identity"
 release="$("$PYTHON" "$LAB" guest-exec "$VMID" "cat /etc/os-release" 2>&1 || true)"
 check "os-release identifies OpenctlOS" "ID=openctlos" "$release"

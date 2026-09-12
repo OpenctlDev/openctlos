@@ -1,0 +1,17 @@
+[Unit]
+Description=Publish OpenctlOS system identity
+Documentation=file:///usr/share/doc/openctl/identity
+DefaultDependencies=no
+After=local-fs.target
+Before=multi-user.target sshd.service
+ConditionPathExists=/usr/libexec/openctl-identity
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/openctl-identity
+# Identity is not secret, and nothing should fail to boot because it could not be published.
+SuccessExitStatus=0 1
+
+[Install]
+WantedBy=multi-user.target
