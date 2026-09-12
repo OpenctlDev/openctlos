@@ -47,6 +47,7 @@ work
 
 images
   image core|user|server [--arch x86_64|arm64]
+  disk  core [--type qcow2|raw]    bootable disk image from the built OCI image
   iso user|server
   vm user|server              boot the last built image in the test lab
 
@@ -194,6 +195,11 @@ case "$cmd" in
   image)
     [ $# -ge 1 ] || die "usage: ./dev image core|user|server [--arch x86_64|arm64]"
     exec build/scripts/build-image.sh "$@"
+    ;;
+
+  disk)
+    [ $# -ge 1 ] || die "usage: ./dev disk core [--type qcow2|raw] [--ssh-key <path>]"
+    exec build/scripts/build-disk.sh "$@"
     ;;
 
   iso)
