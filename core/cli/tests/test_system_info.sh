@@ -71,6 +71,20 @@ set -e
 check "exit code is non-zero" "2" "$code"
 check "names the implementing task" "UPDATE-001" "$(cat "$WORK/err")"
 
+echo "bootc present but failing"
+# Regression: on the first booted OpenctlOS system, `bootc status` refused an unprivileged
+# caller and `set -euo pipefail` turned that into octl exiting 1 with no output at all.
+mkdir -p "$WORK/bin"
+printf '%s
+' '#!/bin/sh' 'exit 1' > "$WORK/bin/bootc"
+chmod +x "$WORK/bin/bootc"
+set +e
+out="$(PATH="$WORK/bin:$PATH" "$OCTL" system info)"; code=$?
+set -e
+check "still exits zero"             "0"               "$code"
+check "still reports the edition"    "OpenctlOS core"  "$out"
+check "digest falls back to unknown" "unknown"         "$out"
+
 echo "missing build record"
 export OPENCTL_BUILD_RECORD="$WORK/does-not-exist"
 out="$("$OCTL" system info)"
