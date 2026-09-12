@@ -239,20 +239,31 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
         sftp = guest.open_sftp()
         sftp.put(str(archive), "/tmp/openctlos-tree.tar.gz")
         sftp.close()
+        # Replace the tracked tree, but keep .build: it holds build output that is expensive
+        # to reproduce and is not in git. Root owns some of it (the disk builder runs
+        # privileged), which is why the removal goes through sudo.
         code, out, err = run(
             guest,
-            f"rm -rf {destination} && mkdir -p {destination} && "
+            f"mkdir -p {destination} && "
+            f"sudo find {destination} -mindepth 1 -maxdepth 1 ! -name .build "
+            f"-exec rm -rf {{}} + && "
             f"tar -xzf /tmp/openctlos-tree.tar.gz -C {destination} && "
             f"printf '%s\n' '{commit}' > {destination}/.openctl-source-commit && "
-            f"rm -f /tmp/openctlos-tree.tar.gz && ls {destination} | head -20",
+            f"chmod +x {destination}/dev {destination}/build/scripts/*.sh "
+            f"{destination}/core/cli/src/octl && "
+            f"rm -f /tmp/openctlos-tree.tar.gz && ls {destination} | wc -l",
         )
-        print(out.rstrip())
-        if err.strip():
-            print(err.rstrip(), file=sys.stderr)
-        print(f"synced {commit} to {GUEST_USER}@{address}:{destination}")
         guest.close()
         node.close()
-        return code
+        if err.strip():
+            print(err.rstrip(), file=sys.stderr)
+        if code != 0:
+            print(f"sync FAILED (exit {code}); the tree on vm {vmid} may be incomplete",
+                  file=sys.stderr)
+            return code
+        print(f"synced {commit} to {GUEST_USER}@{address}:{destination} "
+              f"({out.strip()} entries)")
+        return 0
 
 
 def cmd_publish_disk(config: dict, vmid: int, guest_path: str, name: str) -> int:
