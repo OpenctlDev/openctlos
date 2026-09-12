@@ -1,0 +1,46 @@
+# OpenctlOS Core — image definition (ADR-0001)
+#
+# Core is the shared foundation of both editions. It must build and boot with no desktop,
+# apps or server content present (ADR-0006), so nothing in this file may reference them.
+#
+# The base is pinned by digest, never by tag: a tag moves, and a build that floats cannot be
+# explained later (docs/BUILDING.md rule 2). To rebase, change both ARGs together and record
+# why in build/STATUS.md.
+ARG BASE_IMAGE=quay.io/fedora/fedora-bootc
+ARG BASE_DIGEST=sha256:b81bc4c7793ad4ea4c2999dcab93eab44287b13cf0b2304cb1bb510f734fb277
+
+FROM ${BASE_IMAGE}@${BASE_DIGEST}
+
+# Build record. Supplied by build/scripts/build-image.sh; every value is committed or derived
+# from the build, never typed by hand at build time.
+ARG OPENCTL_VERSION=0.1.0-dev
+ARG OPENCTL_EDITION=core
+ARG OPENCTL_ARCH=x86_64
+ARG OPENCTL_COMMIT=unknown
+ARG OPENCTL_BUILD_DATE=unknown
+ARG OPENCTL_SIGNING=development
+
+# Openctl identity. Replaces the base distribution's identity so that the system says what it
+# is, at boot and in `octl system info`.
+COPY etc/os-release /usr/lib/os-release
+COPY etc/issue /etc/issue
+COPY usr/bin/octl /usr/bin/octl
+
+RUN set -eux; \
+    mkdir -p /usr/lib/openctl; \
+    printf '%s\n' \
+      "version=${OPENCTL_VERSION}" \
+      "edition=${OPENCTL_EDITION}" \
+      "architecture=${OPENCTL_ARCH}" \
+      "base_image=${BASE_IMAGE}" \
+      "base_digest=${BASE_DIGEST}" \
+      "source_commit=${OPENCTL_COMMIT}" \
+      "build_date=${OPENCTL_BUILD_DATE}" \
+      "signing=${OPENCTL_SIGNING}" \
+      > /usr/lib/openctl/build-record; \
+    sed -i "s/@VERSION@/${OPENCTL_VERSION}/g; s/@EDITION@/${OPENCTL_EDITION}/g" /usr/lib/os-release; \
+    ln -sf /usr/lib/os-release /etc/os-release; \
+    chmod 0755 /usr/bin/octl
+
+# A bootc image must still be a valid bootc image after we change it.
+RUN bootc container lint

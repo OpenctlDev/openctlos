@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# octl — OpenctlOS management CLI (first slice, OCTL-001).
+#
+# This is deliberately small: it reports identity from the build record the image carries.
+# Everything else (`system update`, `package`, `account`, ...) arrives as its owning contract
+# gains an implementation; see core/cli/TASKS.md. octl is a client of contracts, never a
+# place to put subsystem logic.
+set -euo pipefail
+
+RECORD=/usr/lib/openctl/build-record
+
+record_value() {
+    local key="$1"
+    [ -r "$RECORD" ] || { echo "unknown"; return; }
+    local value
+    value="$(sed -n "s/^${key}=//p" "$RECORD" | head -1)"
+    echo "${value:-unknown}"
+}
+
+deployed_digest() {
+    if command -v bootc >/dev/null 2>&1; then
+        bootc status --json 2>/dev/null \
+            | sed -n 's/.*"imageDigest": *"\([^"]*\)".*/\1/p' | head -1
+    fi
+}
+
+usage() {
+    cat <<'USAGE'
+usage: octl <command>
+
+  system info [--json]   edition, version, architecture, image digest, signing identity
+
+Commands that are not implemented yet exit non-zero and name the task that implements them.
+USAGE
+}
+
+system_info_json() {
+    printf '{\n'
+    printf '  "edition": "%s",\n' "$(record_value edition)"
+    printf '  "version": "%s",\n' "$(record_value version)"
+    printf '  "architecture": "%s",\n' "$(record_value architecture)"
+    printf '  "imageDigest": "%s",\n' "${DEPLOYED:-$(record_value base_digest)}"
+    printf '  "baseImage": "%s",\n' "$(record_value base_image)"
+    printf '  "baseDigest": "%s",\n' "$(record_value base_digest)"
+    printf '  "sourceCommit": "%s",\n' "$(record_value source_commit)"
+    printf '  "buildDate": "%s",\n' "$(record_value build_date)"
+    printf '  "signing": "%s",\n' "$(record_value signing)"
+    printf '  "hostname": "%s"\n' "$(hostname)"
+    printf '}\n'
+}
+
+system_info_text() {
+    printf 'OpenctlOS %s %s (%s)\n' "$(record_value edition)" "$(record_value version)" "$(record_value architecture)"
+    printf '  image digest   %s\n' "${DEPLOYED:-$(record_value base_digest)}"
+    printf '  built from     %s@%s\n' "$(record_value base_image)" "$(record_value base_digest)"
+    printf '  source commit  %s\n' "$(record_value source_commit)"
+    printf '  built          %s\n' "$(record_value build_date)"
+    printf '  signing        %s\n' "$(record_value signing)"
+    if [ "$(record_value signing)" = "development" ]; then
+        printf '  WARNING: development signing keys. This image is not trusted for production.\n'
+    fi
+}
+
+case "${1:-}" in
+    system)
+        case "${2:-}" in
+            info)
+                DEPLOYED="$(deployed_digest)"
+                if [ "${3:-}" = "--json" ]; then system_info_json; else system_info_text; fi
+                ;;
+            update|rollback)
+                echo "octl system ${2}: not implemented yet" >&2
+                echo "implemented by: UPDATE-001 … UPDATE-004, then OCTL-003" >&2
+                exit 2
+                ;;
+            *) usage; exit 1 ;;
+        esac
+        ;;
+    package|hardware|account|cloud)
+        echo "octl ${1}: not implemented yet" >&2
+        echo "implemented by: core/cli/TASKS.md" >&2
+        exit 2
+        ;;
+    -h|--help|help|"") usage ;;
+    *) echo "octl: unknown command '${1}'" >&2; usage; exit 1 ;;
+esac

@@ -1,0 +1,12 @@
+NAME="OpenctlOS"
+PRETTY_NAME="OpenctlOS @EDITION@ @VERSION@"
+ID=openctlos
+ID_LIKE=fedora
+VERSION="@VERSION@"
+VERSION_ID=0.1
+VARIANT="@EDITION@"
+VARIANT_ID=@EDITION@
+ANSI_COLOR="0;38;2;0;153;204"
+HOME_URL="https://github.com/RGG-CLOU/openctlos"
+DOCUMENTATION_URL="https://github.com/RGG-CLOU/openctlos/blob/main/docs/ARCHITECTURE.md"
+BUG_REPORT_URL="https://github.com/RGG-CLOU/openctlos/issues"

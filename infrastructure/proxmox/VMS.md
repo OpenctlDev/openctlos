@@ -7,13 +7,30 @@ modify, snapshot, reconfigure or delete it.
 
 ## Owned by OpenctlOS
 
-_None yet._ Creation is blocked on the memory constraint in `STATUS.md`.
+### openctlos-build-x86
 
-Reserved id range for this project: **900–999**. The existing numbering starts at 100, so
-staying high keeps our machines visually separate and makes an accidental collision unlikely.
+```text
+VM ID:         101
+Purpose:       x86_64 build host; the machine BUILD-001 runs on
+Resources:     4 vCPU (host CPU type) / 4096 MB with ballooning down to 1024 MB / 120 GB on local
+OS:            Debian 13 (trixie) generic cloud image, cloud-init provisioned
+Login:         user `openctl`, SSH key only (the developer public key installed by cloud-init)
+Network:       vmbr0, DHCP, tagged `openctlos`
+Autostart:     no
+Disposable:    no (but rebuildable: it holds no state that is not in git)
+Recreate with: infrastructure/proxmox/scripts/lab.py plus the steps in PROX-003;
+               scripted end to end by PROX-002
+Reach it with: python infrastructure/proxmox/scripts/lab.py guest-exec 101 "<command>"
+Notes:         Sized deliberately small. The node has little free memory because VM 100
+               reserves 85 GB without ballooning, so this VM balloons between 1 and 4 GB and
+               gives memory back under pressure. Do not raise its memory without checking
+               the node first. Its address is not routable from a developer machine, which is
+               why lab.py tunnels through the node.
+```
 
-Planned machines and their sizing are in `STATUS.md`; they become entries here the moment
-they exist, together with the command that recreates them.
+Reserved id range for this project: **101 and upward**, staying clear of VM 100. Further
+machines planned in `STATUS.md` (test targets, package repository) are added here when they
+exist, together with the command that recreates them.
 
 ## Not ours — do not touch
 

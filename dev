@@ -175,7 +175,7 @@ case "$cmd" in
 
   image)
     [ $# -ge 1 ] || die "usage: ./dev image core|user|server [--arch x86_64|arm64]"
-    todo "image $1" "BUILD-001 (core), BUILD-003 (user, server)"
+    exec build/scripts/build-image.sh "$@"
     ;;
 
   iso)
