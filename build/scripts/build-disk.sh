@@ -35,7 +35,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VERSION="$(sed -n 's/^version: *//p' "$ROOT/build/images/$EDITION/version" 2>/dev/null || echo 0.1.0-dev)"
 IMAGE="localhost/openctlos/$EDITION:$VERSION"
 OUTPUT="$ROOT/.build/disk/$EDITION"
-BUILDER="quay.io/centos-bootc/bootc-image-builder:latest"
+# The disk builder runs privileged, so it is pinned like any other input (docs/BUILDING.md
+# rule 2). BUILDER_DIGEST is empty until the digest is read on the lab host, because the
+# registry cannot be reached from where BUILD-002 was written. Until then the tag is resolved
+# to a digest before use, the run uses that digest, and the build says it is unpinned.
+BUILDER_IMAGE="quay.io/centos-bootc/bootc-image-builder"
+BUILDER_DIGEST=""
 
 command -v podman >/dev/null 2>&1 || { echo "podman is required (see ./dev setup)" >&2; exit 1; }
 podman image exists "$IMAGE" || { echo "no image $IMAGE; run ./dev image $EDITION first" >&2; exit 1; }
@@ -46,7 +51,7 @@ podman image exists "$IMAGE" || { echo "no image $IMAGE; run ./dev image $EDITIO
 # previous image, and a disk was built, published and booted from stale content before anyone
 # noticed. A disk image is expensive to produce and slow to verify, so the check is here.
 if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    SOURCE_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
+    SOURCE_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 elif [ -r "$ROOT/.openctl-source-commit" ]; then
     SOURCE_COMMIT="$(cat "$ROOT/.openctl-source-commit")"
 else
@@ -85,6 +90,16 @@ CONFIG="$OUTPUT/config.toml"
     echo "key = \"$(cat "$SSH_KEY")\""
     echo "groups = [\"wheel\"]"
 } > "$CONFIG"
+
+if [ -n "$BUILDER_DIGEST" ]; then
+    BUILDER="$BUILDER_IMAGE@$BUILDER_DIGEST"
+else
+    sudo podman pull --quiet "$BUILDER_IMAGE:latest" >/dev/null
+    BUILDER="$BUILDER_IMAGE@$(sudo podman image inspect "$BUILDER_IMAGE:latest" --format '{{.Digest}}')"
+    echo "warning: the disk builder is not pinned; resolved latest to" >&2
+    echo "         $BUILDER" >&2
+    echo "         record that digest as BUILDER_DIGEST in build/scripts/build-disk.sh (BUILD-002)" >&2
+fi
 
 echo "building $TYPE disk for $IMAGE"
 echo "  output   ${OUTPUT#$ROOT/}"

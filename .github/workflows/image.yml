@@ -1,0 +1,32 @@
+name: image
+
+# Reproducibility gate for the Core image (BUILD-002): build the committed definition twice
+# from nothing and fail if the two digests differ. Runs only when something that goes into
+# the image, or the scripts that build it, changes: the base image is about 2 GB.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'build/**'
+      - 'core/**'
+      - 'dev'
+      - '.github/workflows/image.yml'
+  pull_request:
+    paths:
+      - 'build/**'
+      - 'core/**'
+      - 'dev'
+      - '.github/workflows/image.yml'
+
+jobs:
+  core-reproducible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the builder
+        run: podman version
+
+      - name: Build Core twice and compare digests
+        run: ./dev image core --verify-reproducible

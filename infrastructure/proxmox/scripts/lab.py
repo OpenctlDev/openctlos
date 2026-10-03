@@ -231,8 +231,15 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
 
     require_ours(vmid)
 
+    # The full hash and the commit time are build inputs (build/scripts/build-image.sh): an
+    # abbreviated hash changes length between repositories, and the commit time is what
+    # makes two builds of one commit stamp identical timestamps.
     commit = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
+        ["git", "rev-parse", "HEAD"],
+        cwd=str(ROOT), capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    epoch = subprocess.run(
+        ["git", "log", "-1", "--format=%ct", "HEAD"],
         cwd=str(ROOT), capture_output=True, text=True, check=True,
     ).stdout.strip()
 
@@ -257,6 +264,7 @@ def cmd_sync(config: dict, vmid: int, destination: str) -> int:
             f"-exec rm -rf {{}} + && "
             f"tar -xzf /tmp/openctlos-tree.tar.gz -C {destination} && "
             f"printf '%s\n' '{commit}' > {destination}/.openctl-source-commit && "
+            f"printf '%s\n' '{epoch}' > {destination}/.openctl-source-epoch && "
             f"chmod +x {destination}/dev {destination}/build/scripts/*.sh "
             f"{destination}/core/cli/src/octl && "
             f"rm -f /tmp/openctlos-tree.tar.gz && ls {destination} | wc -l",

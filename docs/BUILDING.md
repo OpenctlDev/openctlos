@@ -1,6 +1,6 @@
 # Building OpenctlOS
 
-Last reviewed: 2026-09-12
+Last reviewed: 2026-10-03
 Implementation: `build/`, `packaging/`, `platform/`. Governing decisions: ADR-0001, ADR-0004.
 
 ---
@@ -16,8 +16,10 @@ Implementation: `build/`, `packaging/`, `platform/`. Governing decisions: ADR-00
    prevents that, the deviation is documented in `build/STATUS.md`.
 4. Both architectures build from the same definitions. Architecture-specific content lives in
    `platform/<arch>/`.
-5. Every build records its inputs: base image digest, component versions, build host, and
+5. Every build records its inputs: base image digest, component versions, source commit and
    toolchain versions. The record ships inside the image and is visible in `octl system info`.
+   The build host is not part of the record: it would make the digest depend on which machine
+   built the image (rule 3). The build log names the host.
 
 ## 2. Layers
 
@@ -38,6 +40,7 @@ build-time test, not an aspiration.
 ./dev setup                 # check host prerequisites, report what is missing
 ./dev build <component>     # build one component's artifacts
 ./dev image core            # build the Core image for the host architecture
+./dev image core --verify-reproducible   # build it twice from nothing; fail if digests differ
 ./dev image user            # build the User image
 ./dev image server          # build the Server image
 ./dev image user --arch arm64
@@ -62,6 +65,35 @@ load`) rather than forcing image builds to run as root.
 
 Commands that are not implemented yet exit non-zero with a message naming the task that will
 implement them. They are never silently no-ops.
+
+## 3a. Reproducibility
+
+Two builds of one commit produce one image digest, on any clone and in the lab's
+`git archive` tree (`BUILD-002`). What makes that hold, and what breaks it:
+
+| Input | How it is fixed |
+|---|---|
+| Wall-clock time | The build date is the commit time (`SOURCE_DATE_EPOCH`), and `podman build --timestamp` applies it to the image, its history and every file in the layers the build writes. |
+| Checkout file times | Same `--timestamp`: copied files take the commit time, not the clone's. |
+| Host umask | Every `COPY` in a definition states `--chmod`. A COPY without it carries the checkout's modes into the image. |
+| Layer cache | `./dev image` always builds with `--no-cache`. A cached layer keeps the history time of the build that first wrote it. |
+| Source commit | Recorded as the full hash. An abbreviated hash changes length between repositories. |
+| Architecture name | Normalised to `x86_64` or `arm64` before it reaches the record. |
+| Builder | `podman <version>` is recorded in the image as `builder=`. Builds only match on the same podman version, because buildah writes its version into the image. |
+
+A dirty working tree is recorded as `<commit>-dirty`. Such a build makes no reproducibility
+claim: two different sets of uncommitted changes get the same label.
+
+Outside a git work tree (the lab after `lab.py sync`), the commit and its time come from
+`.openctl-source-commit` and `.openctl-source-epoch`. Without a source time the build still
+runs, records `build_date=unknown`, and warns that it is not reproducible.
+
+`./dev disk` runs `bootc-image-builder` privileged, so it is pinned by digest like the base
+image (`BUILDER_DIGEST` in `build/scripts/build-disk.sh`). Until that digest is recorded, the
+script resolves `latest` to a digest, runs by digest, and prints a warning naming it.
+
+The record key `build_date` keeps its name for `octl system info`, but it is the source
+commit's time. It is not the moment the build ran.
 
 ## 4. Where things live
 

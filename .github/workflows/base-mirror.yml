@@ -1,0 +1,61 @@
+name: base-mirror
+
+# Keeps our own copy of the upstream base image (BUILD-002). quay.io drops old Fedora bootc
+# digests, and on 2026-10-03 the digest Core was pinned to had already gone, so `./dev image
+# core` only worked on machines that still had it cached. A digest pin only lasts if the
+# bytes it names live somewhere we control.
+#
+# The copy keeps the upstream digest (--preserve-digests), so the pin in
+# build/images/core/Containerfile is the same digest Fedora published, and anyone can check
+# it against quay.io while upstream still serves it.
+#
+# Run it by hand to take a newer base; then pin the digest it prints and record the rebase in
+# build/STATUS.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'fedora-bootc tag to mirror'
+        default: '43'
+  pull_request:
+    paths:
+      - '.github/workflows/base-mirror.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  UPSTREAM: quay.io/fedora/fedora-bootc
+  MIRROR: ghcr.io/rgg-clou/fedora-bootc
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve the upstream tag to a digest
+        id: resolve
+        run: |
+          tag="${{ inputs.tag || '43' }}"
+          digest="$(skopeo inspect --format '{{.Digest}}' "docker://$UPSTREAM:$tag")"
+          version="$(skopeo inspect --format '{{index .Labels "org.opencontainers.image.version"}}' "docker://$UPSTREAM@$digest")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          # A tag cannot contain ':', so the mirror tag carries the hex part of the digest.
+          echo "mirror_tag=$tag-${digest#sha256:}" >> "$GITHUB_OUTPUT"
+          echo "upstream $UPSTREAM:$tag -> $digest (version $version)"
+
+      - name: Copy it to our registry, digest preserved
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | skopeo login ghcr.io -u "${{ github.actor }}" --password-stdin
+          skopeo copy --all --preserve-digests \
+            "docker://$UPSTREAM@${{ steps.resolve.outputs.digest }}" \
+            "docker://$MIRROR:${{ steps.resolve.outputs.mirror_tag }}"
+
+      - name: Prove the mirror serves the pinned digest
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | skopeo login ghcr.io -u "${{ github.actor }}" --password-stdin
+          got="$(skopeo inspect --format '{{.Digest}}' "docker://$MIRROR@${{ steps.resolve.outputs.digest }}")"
+          test "$got" = "${{ steps.resolve.outputs.digest }}"
+          echo "PIN: BASE_IMAGE=$MIRROR BASE_DIGEST=$got"

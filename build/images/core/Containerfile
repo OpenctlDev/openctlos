@@ -22,6 +22,7 @@ ARG OPENCTL_EDITION=core
 ARG OPENCTL_ARCH=x86_64
 ARG OPENCTL_COMMIT=unknown
 ARG OPENCTL_BUILD_DATE=unknown
+ARG OPENCTL_BUILDER=unknown
 ARG OPENCTL_SIGNING=development
 
 # Openctl identity. Replaces the base distribution's identity so that the system says what it
@@ -30,16 +31,18 @@ ARG OPENCTL_SIGNING=development
 # core/cli owns the octl source rather than the build system owning a copy of it.
 # Install defaults must be explicit: replacing the base identity means nothing downstream can
 # infer them from the base distribution any more.
-COPY build/images/core/usr/lib/bootc/install/20-openctlos.toml /usr/lib/bootc/install/20-openctlos.toml
-COPY build/images/core/etc/os-release /usr/lib/os-release
-COPY build/images/core/etc/issue /etc/issue
+# Every COPY states its mode. Without it the mode comes from the checkout, so the host's umask
+# would end up in the layer and two clones of one commit would build different digests.
+COPY --chmod=0644 build/images/core/usr/lib/bootc/install/20-openctlos.toml /usr/lib/bootc/install/20-openctlos.toml
+COPY --chmod=0644 build/images/core/etc/os-release /usr/lib/os-release
+COPY --chmod=0644 build/images/core/etc/issue /etc/issue
 # Default hostname. PID 1 in systemd 258 reads /etc/hostname only, so the image ships it;
 # /usr/lib/hostname is written too, for tools that read the vendor layer. The installer or
 # the user overrides /etc/hostname per machine.
-COPY build/images/core/etc/hostname /etc/hostname
-COPY core/cli/src/octl /usr/bin/octl
-COPY core/base/src/openctl-identity /usr/libexec/openctl-identity
-COPY core/base/src/openctl-identity.service /usr/lib/systemd/system/openctl-identity.service
+COPY --chmod=0644 build/images/core/etc/hostname /etc/hostname
+COPY --chmod=0755 core/cli/src/octl /usr/bin/octl
+COPY --chmod=0755 core/base/src/openctl-identity /usr/libexec/openctl-identity
+COPY --chmod=0644 core/base/src/openctl-identity.service /usr/lib/systemd/system/openctl-identity.service
 
 RUN set -eux; \
     mkdir -p /usr/lib/openctl; \
@@ -51,11 +54,11 @@ RUN set -eux; \
       "base_digest=${BASE_DIGEST}" \
       "source_commit=${OPENCTL_COMMIT}" \
       "build_date=${OPENCTL_BUILD_DATE}" \
+      "builder=${OPENCTL_BUILDER}" \
       "signing=${OPENCTL_SIGNING}" \
       > /usr/lib/openctl/build-record; \
     sed -i "s/@VERSION@/${OPENCTL_VERSION}/g; s/@EDITION@/${OPENCTL_EDITION}/g" /usr/lib/os-release; \
     ln -sf /usr/lib/os-release /etc/os-release; \
-    chmod 0755 /usr/bin/octl /usr/libexec/openctl-identity; \
     echo openctlos > /usr/lib/hostname; \
     systemctl enable openctl-identity.service
 
