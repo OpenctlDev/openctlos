@@ -1,6 +1,6 @@
 # Status — `build`
 
-Last reviewed: 2026-09-12
+Last reviewed: 2026-10-03
 State: `active`
 
 ## Summary
@@ -23,9 +23,15 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
 
 ## Partial
 
-- **Not reproducible yet.** Two builds of the same commit produce different digests, because
-  the build date is injected into the image. `BUILD-002` fixes this with a fixed timestamp
-  derived from the commit, and then proves digest stability by building twice in CI.
+- **Reproducible in the sandbox, not yet proven on the real base.** `BUILD-002` removed every
+  input that varied: the build date is now the commit time, `--timestamp` fixes image and
+  file times, every COPY states its mode, builds never use the layer cache, the record holds
+  the full commit hash and a normalised architecture, and the podman version is recorded as
+  `builder=`. On 2026-10-03, with podman 4.9.3, the real definition on a stand-in base gave one
+  digest for a fresh clone, a clone under umask 0002 and a lab-style `git archive` tree. The
+  stand-in was Alpine, because quay.io is unreachable from that sandbox. Still open: run
+  `./dev image core --verify-reproducible` on the lab host against Fedora bootc, which also
+  shows whether `bootc container lint` leaves files in its layer.
 - Only the host architecture is exercised. `--arch arm64` is accepted by the script but has
   never been run (`BUILD-004`), and the lab has no ARM64 hardware.
 - Installation media (`./dev iso`) does not exist yet (`BUILD-005`). Bootable disk images do:
@@ -37,8 +43,8 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
 
 ## Blocking
 
-- Reproducibility is the open gap for this component (`BUILD-002`): the injected build date
-  changes the digest, so two builds of one commit differ.
+- Nothing blocks the build. Reproducibility on the real base is unproven until the lab
+  double build runs (`BUILD-002`).
 
 ## Measurements
 
@@ -52,9 +58,12 @@ image was built on the lab host (VM 101) on 2026-09-12 from commit `ed9a4be`, an
 | Disk image | 1.3 GB qcow2, built by `./dev disk core`, boots in the lab |
 | Full cycle on the lab build host | about 25 minutes: image build, hand-over to root storage, osbuild |
 | Signing | development keys; the image says so at runtime |
+| Reproducibility | two builds from nothing match on a stand-in base (2026-10-03, podman 4.9.3); not yet run on Fedora bootc |
+| Disk builder | `bootc-image-builder` not yet pinned: resolved to a digest at run time, with a warning |
 
 ## Next
 
-1. `BUILD-002` — deterministic build metadata, then prove two builds of one commit match.
+1. `BUILD-002` — run `./dev image core --verify-reproducible` on the lab host, and record the
+   `bootc-image-builder` digest it prints.
 2. `BUILD-003` — User and Server definitions layered on the same Core build.
 3. `BUILD-006` — build only what changed, so the 25-minute cycle is not paid for every edit.

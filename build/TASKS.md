@@ -4,15 +4,14 @@ Task ids use the prefix `BUILD`.
 
 ## Active
 
-- [ ] none
+- [ ] `BUILD-002` Deterministic builds: two builds of one commit produce one digest.
+      Implemented and verified on a stand-in base. The lab double build and the disk builder
+      pin remain. `/.tasks/BUILD-002.md`
 
 ## Next
 
 - [x] `BUILD-001` Core image definition that builds from a committed tree, inputs pinned by
       digest — first successful build 2026-09-12, `/.tasks/completed/BUILD-001.md`
-- [ ] `BUILD-002` Deterministic build metadata so two builds of one commit produce the same
-      digest, plus the twice-in-CI stability check. The build record itself already ships in
-      the image; the injected build date is what breaks reproducibility.
 - [ ] `BUILD-003` User and Server definitions layered on the same Core build
 
 ## Later

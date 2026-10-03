@@ -1,6 +1,6 @@
 # Status — `infrastructure.proxmox`
 
-Last reviewed: 2026-09-12
+Last reviewed: 2026-10-03
 State: `active` — build host and Core test VM running
 
 ## Summary
@@ -58,6 +58,10 @@ this project will use 900–999 to stay clear of the existing numbering.
 - `scripts/lab.py` covers audit, VM listing, node and guest commands, tree sync, disk
   publishing and VM creation from definitions. Destroying and recreating a disposable test
   VM per run is not scripted yet.
+- `lab.py sync` writes the full source commit and its commit time
+  (`.openctl-source-commit`, `.openctl-source-epoch`) into the synced tree. The build
+  reads them to stay reproducible outside a git work tree (`BUILD-002`). A tree synced
+  before this change builds with `build_date=unknown` until it is synced again.
 - Certificate verification is still disabled when talking to the API (`PROX-002`).
 
 ## Broken
